@@ -34,6 +34,87 @@ budget by category, monthly cycle with a custom start date.
 - Dates use the helper in `src/lib/cycle.ts`; do not calculate manually
 - Colors and radii follow the tokens in `tailwind.config` / `globals.css`; do not hardcode hex values
 
+## Design pattern
+
+Baseline taken from the dashboard. Reuse these values before introducing new ones.
+Soft and flat: tinted surfaces, large radii, no borders or shadows on cards.
+
+### Color
+
+Token values live in `globals.css` (`@theme`). Avoid Tailwind palette colors (`slate-*`, `gray-*`); `white` and `black` are fine.
+
+| Role | Class |
+| --- | --- |
+| Page background / main panel | `bg-canvas` / `bg-white` |
+| Primary text | default black (no class) |
+| Secondary text: on the white panel / on tinted cards | `text-muted` / `text-ink` |
+| Control background / hover | `bg-subtle` / `hover:bg-subtle-hover` |
+| Dark surface (sidebar, dark card, avatar) | `bg-rail text-white` |
+| On dark: secondary text / divider | `text-rail-muted` / `border-rail-line` |
+| Sidebar item: idle / hover / active | `text-rail-icon` / `bg-rail-active` / `bg-accent` |
+| Expense: surface / emphasis | `bg-orange-subtle` / `orange-strong` |
+| Income: surface / emphasis | `bg-blue-subtle` / `blue` |
+| Amount on dark: zero or above / negative | `text-positive` / `text-warning` |
+
+- Each card uses one hue: subtle surface, strong accent for its icon and bars
+- Shades within a category come from opacity (`bg-blue`, `bg-blue/60`, `bg-blue/30`), not new colors
+- `positive` and `warning` are pale: dark surfaces only
+
+### Radius
+
+| Class | Use |
+| --- | --- |
+| `rounded-panel` (32px) | App shell: sidebar, main panel |
+| `rounded-card` (28px) | Widget cards |
+| `rounded-3xl` (24px) | Popovers, sidebar items |
+| `rounded-xl` (12px) | Icon tile inside a card |
+| `rounded-full` | Buttons, pills, avatar, bars |
+| `rounded-[2px]` | Legend swatch |
+
+### Spacing
+
+Use `gap` on flex/grid for spacing between siblings. Margin is for exceptions: `mt-auto` pins card footers to the bottom, small `mt`/`mb` inside popovers.
+
+| Where | Classes |
+| --- | --- |
+| App shell | `gap-4 p-4 sm:p-6` |
+| Main panel | `px-5 py-6 sm:px-8 sm:py-7` |
+| Page sections (header → content) | `flex flex-col gap-6` |
+| Page header | `flex-wrap items-center justify-between gap-4`, controls `gap-2` |
+| Widget grid | `grid grid-cols-12 gap-4` |
+| Card | `p-6 gap-[18px] min-h-[250px]` |
+| Card header (icon tile + title) | `gap-3` |
+| Inside a card block | `gap-2` (`gap-3` bar to legend, `gap-2.5` legend rows, `gap-1` label + value) |
+| Sidebar | `p-3 gap-3`, items `p-4` |
+| Popover | `p-4`, `mt-2` from its trigger |
+
+### Typography
+
+Plus Jakarta Sans (`font-sans`).
+
+| Use | Classes |
+| --- | --- |
+| Page title | `text-title font-extrabold` |
+| Card title | `font-bold` (16px) |
+| Hero amount | `text-4xl font-extrabold tracking-[-0.03em] leading-[1.05]` |
+| Secondary amount | `text-xl font-bold` |
+| Control label | `text-sm font-semibold` |
+| Card body | `text-[13px] text-ink`, key figures in `<strong className="text-black">` |
+| Caption | `text-xs` |
+
+Always add `tabular-nums` to amounts and to percentages that stand out as figures.
+
+### Components
+
+- Card: use `Card` from `components/ui/Card.tsx` (shell, icon tile, title). The widget passes the surface color via `className` and the emphasis color via `iconClassName`; the page passes the grid span, default `col-span-12 md:col-span-6 xl:col-span-4`
+- Header control: `h-12 rounded-full bg-subtle`, `px-4`; icon-only is `size-12`
+- Small icon button (popover): `size-9 rounded-full`
+- Bars: `h-2.5 rounded-full`, white track on tinted cards; use `ProgressBar` / `StackedBar`
+- Popover: `rounded-3xl bg-white shadow-xl ring-1 ring-black/5`, the only elevated surface
+- Icons: `lucide-react`, `size={18}` (sidebar `size={20}`)
+- Motion: `transition-colors` on hover; popovers fade and scale from 95% over 200ms `ease-out`
+- Loading: `Suspense` fallback with `animate-pulse`, matching the final element's size and radius
+
 ## Rules
 
 Always hold a You Arent Gonna Need it mentality. Do not overengineer. Never expand scope without permission. Always suggest possible scope improvements for work if they make sense. All work must be justifiable. Assess where on the scale of "quick and dirty" to "production grade" a project is for how much engineering you do
