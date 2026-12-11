@@ -7,8 +7,8 @@ export default function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="h-full shrink-0 flex items-center">
-      <nav className="flex flex-col items-center gap-3 h-full overflow-y-auto p-3 bg-rail rounded-panel">
+    <aside className="shrink-0 flex order-last md:order-first">
+      <nav className="flex md:flex-col items-center gap-3 w-full md:w-fit h-fit md:h-full overflow-y-auto p-3 bg-rail rounded-panel">
         {navItems.map((item) => {
           const isActive =
             pathname === item.href || pathname.startsWith(`${item.href}/`);

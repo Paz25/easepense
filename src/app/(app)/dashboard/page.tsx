@@ -1,34 +1,44 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { Search } from "lucide-react";
 import DateFilter from "@/components/dashboard/DateFilter";
-import { getCycleMonth, todayIn } from "@/lib/cycle";
-import { ExpenseSummaryCard } from "@/components/dashboard/ExpenseSummaryCard";
-import { IncomeSummaryCard } from "@/components/dashboard/IncomeSummaryCard";
-import { NetFlowCard } from "@/components/dashboard/NetFlowCard";
+import {
+  daysElapsed,
+  getPeriod,
+  isISODate,
+  periodBudget,
+  periodLength,
+  todayIn,
+} from "@/lib/cycle";
+import { getMockTransaction } from "@/lib/mock/transaction";
+import { summarize } from "@/lib/summary";
+import { ExpenseSummaryCard } from "@/components/widgets/ExpenseSummaryCard";
+import { IncomeSummaryCard } from "@/components/widgets/IncomeSummaryCard";
+import { NetFlowCard } from "@/components/widgets/NetFlowCard";
+import type { CycleRule, ISODate, Period } from "@/types/cycle";
 
 const TIME_ZONE = "Asia/Jakarta";
 // TODO: read from user settings once they exist.
-const CYCLE_START_DAY = 1;
+const CYCLE_RULE: CycleRule = { startDay: 1, split: "month" };
+const MONTHLY_BUDGET = 4_000_000;
 
-// Dummy
-const spent = 3_240_000;
-const budget = 4_000_000;
-const daysElapsed = 26;
-const daysInCycle = 30;
-const income = 2_825_000;
-const incomeSummary = {
-  incomeByCategory: [
-    { category: "Salary", amount: 2_000_000 },
-    { category: "Freelance", amount: 500_000 },
-    { category: "Other", amount: 325_000 },
-  ].map((c) => ({ ...c, share: c.amount / income })),
-};
-const cycle = { daysLeft: daysInCycle - daysElapsed };
-const netFlowSummary = {
-  net: income - spent,
-  safeDailySpend: (budget - spent) / cycle.daysLeft,
-};
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+/** The period in `?from=&to=`, or today's period when missing or invalid. */
+function resolvePeriod(
+  { from, to }: Awaited<SearchParams>,
+  today: ISODate,
+): Period {
+  if (
+    typeof from === "string" &&
+    typeof to === "string" &&
+    isISODate(from) &&
+    isISODate(to) &&
+    from <= to
+  ) {
+    return { startDate: from, endDate: to };
+  }
+  return getPeriod(CYCLE_RULE, today);
+}
 
 const dateFormatter = new Intl.DateTimeFormat("en-GB", {
   weekday: "long",
@@ -38,8 +48,12 @@ const dateFormatter = new Intl.DateTimeFormat("en-GB", {
   timeZone: TIME_ZONE,
 });
 
-export default function DashboardPage() {
-  return <DashboardView />;
+export default function DashboardPage({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
+  return <DashboardView searchParams={searchParams} />;
 }
 
 async function Today() {
@@ -49,18 +63,80 @@ async function Today() {
   );
 }
 
-async function CurrentDateFilter() {
+async function PeriodFilter({ searchParams }: { searchParams: SearchParams }) {
+  const params = await searchParams;
   await connection();
-  const current = getCycleMonth(todayIn(TIME_ZONE), CYCLE_START_DAY);
+  const today = todayIn(TIME_ZONE);
   return (
     <DateFilter
-      current={current}
-      startDay={CYCLE_START_DAY}
+      rule={CYCLE_RULE}
+      period={resolvePeriod(params, today)}
+      current={getPeriod(CYCLE_RULE, today)}
     />
   );
 }
 
-function DashboardView() {
+async function DashboardWidgets({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
+  const params = await searchParams;
+  await connection();
+
+  const today = todayIn(TIME_ZONE);
+  const period = resolvePeriod(params, today);
+
+  const { income, spent, incomeByCategory } = summarize(
+    getMockTransaction(period),
+  );
+  const budget = periodBudget(CYCLE_RULE, period, MONTHLY_BUDGET);
+  const daysInCycle = periodLength(period);
+  const elapsed = daysElapsed(period, today);
+  const daysLeft = daysInCycle - elapsed;
+  const net = income - spent;
+  // On the last day (or after), whatever is left can be spent today.
+  const safeDailySpend =
+    daysLeft > 0 ? (budget - spent) / daysLeft + 1 : budget - spent;
+
+  return (
+    <>
+      <ExpenseSummaryCard
+        className="col-span-12 md:col-span-6 xl:col-span-5"
+        spent={spent}
+        budget={budget}
+        daysElapsed={elapsed}
+        daysInCycle={daysInCycle}
+      />
+
+      <IncomeSummaryCard
+        className="col-span-12 md:col-span-6 xl:col-span-4"
+        income={income}
+        incomeByCategory={incomeByCategory}
+      />
+
+      <NetFlowCard
+        className="col-span-12 xl:col-span-3"
+        net={net}
+        safeDailySpend={safeDailySpend}
+        daysLeft={daysLeft}
+        ended={today > period.endDate}
+      />
+    </>
+  );
+}
+
+function WidgetsFallback() {
+  return (
+    <>
+      <div className="col-span-12 md:col-span-6 xl:col-span-5 min-h-[250px] animate-pulse rounded-card bg-subtle" />
+      <div className="col-span-12 md:col-span-6 xl:col-span-4 min-h-[250px] animate-pulse rounded-card bg-subtle" />
+      <div className="col-span-12 xl:col-span-3 min-h-[250px] animate-pulse rounded-card bg-subtle" />
+    </>
+  );
+}
+
+function DashboardView({ searchParams }: { searchParams: SearchParams }) {
   return (
     <div className="flex flex-col gap-6">
       <header
@@ -77,15 +153,15 @@ function DashboardView() {
             <Today />
           </Suspense>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center flex-wrap-reverse gap-2">
           <Suspense
             fallback={
               <div className="w-65 h-12 animate-pulse rounded-full bg-subtle" />
             }
           >
-            <CurrentDateFilter />
+            <PeriodFilter searchParams={searchParams} />
           </Suspense>
-            <button
+          <button
             type="button"
             className="flex items-center gap-2 h-12 pl-1 pr-4 rounded-full bg-subtle hover:bg-subtle-hover transition-colors cursor-pointer"
           >
@@ -104,29 +180,9 @@ function DashboardView() {
         id="dashboardContent"
         className="grid grid-cols-12 gap-4"
       >
-        {/* Expense card */}
-        <ExpenseSummaryCard
-          className="col-span-12 md:col-span-6 xl:col-span-5"
-          spent={spent}
-          budget={budget}
-          daysElapsed={daysElapsed}
-          daysInCycle={daysInCycle}
-        />
-
-        <IncomeSummaryCard
-          className="col-span-12 md:col-span-6 xl:col-span-4"
-          summary={incomeSummary}
-          spent={spent}
-          budget={budget}
-          daysElapsed={daysElapsed}
-          daysInCycle={daysInCycle}
-        />
-
-        <NetFlowCard
-          className="col-span-12 md:col-span-6 xl:col-span-3"
-          summary={netFlowSummary}
-          cycle={cycle}
-        />
+        <Suspense fallback={<WidgetsFallback />}>
+          <DashboardWidgets searchParams={searchParams} />
+        </Suspense>
       </div>
     </div>
   );

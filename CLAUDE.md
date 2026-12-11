@@ -43,18 +43,18 @@ Soft and flat: tinted surfaces, large radii, no borders or shadows on cards.
 
 Token values live in `globals.css` (`@theme`). Avoid Tailwind palette colors (`slate-*`, `gray-*`); `white` and `black` are fine.
 
-| Role | Class |
-| --- | --- |
-| Page background / main panel | `bg-canvas` / `bg-white` |
-| Primary text | default black (no class) |
-| Secondary text: on the white panel / on tinted cards | `text-muted` / `text-ink` |
-| Control background / hover | `bg-subtle` / `hover:bg-subtle-hover` |
-| Dark surface (sidebar, dark card, avatar) | `bg-rail text-white` |
-| On dark: secondary text / divider | `text-rail-muted` / `border-rail-line` |
-| Sidebar item: idle / hover / active | `text-rail-icon` / `bg-rail-active` / `bg-accent` |
-| Expense: surface / emphasis | `bg-orange-subtle` / `orange-strong` |
-| Income: surface / emphasis | `bg-blue-subtle` / `blue` |
-| Amount on dark: zero or above / negative | `text-positive` / `text-warning` |
+| Role                                                 | Class                                                   |
+| ---------------------------------------------------- | ------------------------------------------------------- |
+| Page background / main panel                         | `bg-canvas` / `bg-white`                            |
+| Primary text                                         | default black (no class)                                |
+| Secondary text: on the white panel / on tinted cards | `text-muted` / `text-ink`                           |
+| Control background / hover                           | `bg-subtle` / `hover:bg-subtle-hover`               |
+| Dark surface (sidebar, dark card, avatar)            | `bg-rail text-white`                                  |
+| On dark: secondary text / divider                    | `text-rail-muted` / `border-rail-line`              |
+| Sidebar item: idle / hover / active                  | `text-rail-icon` / `bg-rail-active` / `bg-accent` |
+| Expense: surface / emphasis                          | `bg-orange-subtle` / `orange-strong`                |
+| Income: surface / emphasis                           | `bg-blue-subtle` / `blue`                           |
+| Amount on dark: zero or above / negative             | `text-positive` / `text-warning`                    |
 
 - Each card uses one hue: subtle surface, strong accent for its icon and bars
 - Shades within a category come from opacity (`bg-blue`, `bg-blue/60`, `bg-blue/30`), not new colors
@@ -62,45 +62,45 @@ Token values live in `globals.css` (`@theme`). Avoid Tailwind palette colors (`s
 
 ### Radius
 
-| Class | Use |
-| --- | --- |
+| Class                    | Use                            |
+| ------------------------ | ------------------------------ |
 | `rounded-panel` (32px) | App shell: sidebar, main panel |
-| `rounded-card` (28px) | Widget cards |
-| `rounded-3xl` (24px) | Popovers, sidebar items |
-| `rounded-xl` (12px) | Icon tile inside a card |
-| `rounded-full` | Buttons, pills, avatar, bars |
-| `rounded-[2px]` | Legend swatch |
+| `rounded-card` (28px)  | Widget cards                   |
+| `rounded-3xl` (24px)   | Popovers, sidebar items        |
+| `rounded-xl` (12px)    | Icon tile inside a card        |
+| `rounded-full`         | Buttons, pills, avatar, bars   |
+| `rounded-[2px]`        | Legend swatch                  |
 
 ### Spacing
 
 Use `gap` on flex/grid for spacing between siblings. Margin is for exceptions: `mt-auto` pins card footers to the bottom, small `mt`/`mb` inside popovers.
 
-| Where | Classes |
-| --- | --- |
-| App shell | `gap-4 p-4 sm:p-6` |
-| Main panel | `px-5 py-6 sm:px-8 sm:py-7` |
-| Page sections (header → content) | `flex flex-col gap-6` |
-| Page header | `flex-wrap items-center justify-between gap-4`, controls `gap-2` |
-| Widget grid | `grid grid-cols-12 gap-4` |
-| Card | `p-6 gap-[18px] min-h-[250px]` |
-| Card header (icon tile + title) | `gap-3` |
-| Inside a card block | `gap-2` (`gap-3` bar to legend, `gap-2.5` legend rows, `gap-1` label + value) |
-| Sidebar | `p-3 gap-3`, items `p-4` |
-| Popover | `p-4`, `mt-2` from its trigger |
+| Where                             | Classes                                                                               |
+| --------------------------------- | ------------------------------------------------------------------------------------- |
+| App shell                         | `gap-4 p-4 sm:p-6`                                                                  |
+| Main panel                        | `px-5 py-6 sm:px-8 sm:py-7`                                                         |
+| Page sections (header → content) | `flex flex-col gap-6`                                                               |
+| Page header                       | `flex-wrap items-center justify-between gap-4`, controls `gap-2`                  |
+| Widget grid                       | `grid grid-cols-12 gap-4`                                                           |
+| Card                              | `p-6 gap-[18px] min-h-[250px]`                                                      |
+| Card header (icon tile + title)   | `gap-3`                                                                             |
+| Inside a card block               | `gap-2` (`gap-3` bar to legend, `gap-2.5` legend rows, `gap-1` label + value) |
+| Sidebar                           | `p-3 gap-3`, items `p-4`                                                          |
+| Popover                           | `p-4`, `mt-2` from its trigger                                                    |
 
 ### Typography
 
 Plus Jakarta Sans (`font-sans`).
 
-| Use | Classes |
-| --- | --- |
-| Page title | `text-title font-extrabold` |
-| Card title | `font-bold` (16px) |
-| Hero amount | `text-4xl font-extrabold tracking-[-0.03em] leading-[1.05]` |
-| Secondary amount | `text-xl font-bold` |
-| Control label | `text-sm font-semibold` |
-| Card body | `text-[13px] text-ink`, key figures in `<strong className="text-black">` |
-| Caption | `text-xs` |
+| Use              | Classes                                                                      |
+| ---------------- | ---------------------------------------------------------------------------- |
+| Page title       | `text-title font-extrabold`                                                |
+| Card title       | `font-bold` (16px)                                                         |
+| Hero amount      | `text-4xl font-extrabold tracking-[-0.03em] leading-[1.05]`                |
+| Secondary amount | `text-xl font-bold`                                                        |
+| Control label    | `text-sm font-semibold`                                                    |
+| Card body        | `text-[13px] text-ink`, key figures in `<strong className="text-black">` |
+| Caption          | `text-xs`                                                                  |
 
 Always add `tabular-nums` to amounts and to percentages that stand out as figures.
 
@@ -117,4 +117,6 @@ Always add `tabular-nums` to amounts and to percentages that stand out as figure
 
 ## Rules
 
-Always hold a You Arent Gonna Need it mentality. Do not overengineer. Never expand scope without permission. Always suggest possible scope improvements for work if they make sense. All work must be justifiable. Assess where on the scale of "quick and dirty" to "production grade" a project is for how much engineering you do
+1. Always hold a You Arent Gonna Need it mentality. Do not overengineer. Never expand scope without permission. Always suggest possible scope improvements for work if they make sense. All work must be justifiable. Assess where on the scale of "quick and dirty" to "production grade" a project is for how much engineering you do**.**
+2. Never write directly into the codebase if the changes will alter system flow. The only permissable direct alteration of files are only to change styling of the UI, mock data, or small tweak (refactor) of functions/declarations that will saves time instead of writing it manually.
+3. For big alteration (the one mentioned in point 2), list what file should the programmer alter/add, what's the code added/altered, what will the code do, and why should we add those into the projects. Do it step by step, in detail, to make sure the programmer won't have to ask for clarification and won't have any struggle in doing it themself, and understand why should the alteration be in the first place.

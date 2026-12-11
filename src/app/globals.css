@@ -25,6 +25,7 @@
   /* Neutral */
   --color-canvas: #e9eff7;
   --color-muted: #5b6270;
+  --color-surface: #f6f8fb;
   --color-subtle: #f2f4f8;
   --color-subtle-hover: #e2e8f0;
   --color-ink: #343942;
@@ -57,4 +58,20 @@
 
 body {
   background: var(--color-canvas);
+}
+
+/* Fades scrolled content into the panel at its top and bottom padding. */
+@utility scroll-fade {
+  --fade: calc(var(--spacing) * 6);
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black var(--fade),
+    black calc(100% - var(--fade)),
+    transparent
+  );
+
+  @variant sm {
+    --fade: calc(var(--spacing) * 7);
+  }
 }

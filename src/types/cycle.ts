@@ -1,5 +1,9 @@
-/** A calendar month; `month` is 0-based (0 = January), like `Date`. */
+// /** A calendar month; `month` is 0-based (0 = January). */
 export type YearMonth = { year: number; month: number };
 
-/** One budget cycle. Both dates are inclusive and date-only (UTC midnight). */
-export type Cycle = { start: Date; end: Date };
+export type ISODate = string;
+
+export type CycleSplit = "month" | "half" | "ten_days" | "week";
+export type CycleRule = { startDay: number; split: CycleSplit };
+
+export type Period = { startDate: ISODate; endDate: ISODate };

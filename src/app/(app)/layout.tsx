@@ -3,10 +3,12 @@ import Sidebar from "@/components/layout/Sidebar";
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex gap-4 h-screen p-4 sm:p-6">
+    <div className="flex flex-col md:flex-row md:items-stretch gap-4 h-dvh p-4 sm:p-6">
       <Sidebar />
-      <main className="min-w-0 flex-1 rounded-panel bg-white px-5 py-6 sm:px-8 sm:py-7">
-        {children}
+      <main className="min-w-0 flex-1 flex flex-col rounded-panel bg-white overflow-hidden">
+        <div className="flex-1 overflow-auto px-5 py-6 sm:px-8 sm:py-7 scroll-fade">
+          {children}
+        </div>
       </main>
     </div>
   );
