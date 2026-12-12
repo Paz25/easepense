@@ -10,11 +10,13 @@ import {
   todayIn,
 } from "@/lib/cycle";
 import { dailySpending, summarize } from "@/lib/summary";
-import { DailyExpenseTimeline } from "@/components/widgets/DailyExpenseTimeline";
 import { getMockTransaction } from "@/lib/mock/transaction";
 import { ExpenseSummaryCard } from "@/components/widgets/ExpenseSummaryCard";
 import { IncomeSummaryCard } from "@/components/widgets/IncomeSummaryCard";
 import { NetFlowCard } from "@/components/widgets/NetFlowCard";
+import { DailyExpenseTimeline } from "@/components/widgets/DailyExpenseTimeline";
+import { CategoryBreakdownCard } from "@/components/widgets/CategoryBreakdownCard";
+import { ExpenseGroupCard } from "@/components/widgets/ExpenseGroupCard";
 import type { CycleRule, ISODate, Period } from "@/types/cycle";
 
 const TIME_ZONE = "Asia/Jakarta";
@@ -89,7 +91,8 @@ async function DashboardWidgets({
   const period = resolvePeriod(params, today);
 
   const transactions = getMockTransaction(period);
-  const { income, spent, incomeByCategory } = summarize(transactions);
+  const { income, spent, incomeByCategory, expenseByCategory, expenseByGroup } =
+    summarize(transactions);
   const budget = periodBudget(CYCLE_RULE, period, MONTHLY_BUDGET);
   const daysInCycle = periodLength(period);
   const elapsed = daysElapsed(period, today);
@@ -124,11 +127,23 @@ async function DashboardWidgets({
       />
 
       <DailyExpenseTimeline
-        className="col-span-12"
+        className="col-span-12 md:col-span-8"
         points={dailySpending(transactions, period)}
         today={today}
         avgDaily={elapsed > 0 ? spent / elapsed : 0}
         budget={budget}
+      />
+
+      <ExpenseGroupCard
+        className="col-span-12 md:col-span-4"
+        spent={spent}
+        expenseByGroup={expenseByGroup}
+      />
+
+      <CategoryBreakdownCard
+        className="col-span-12"
+        expenseByCategory={expenseByCategory}
+        incomeByCategory={incomeByCategory}
       />
     </>
   );
