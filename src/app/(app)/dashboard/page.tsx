@@ -9,8 +9,9 @@ import {
   periodLength,
   todayIn,
 } from "@/lib/cycle";
+import { dailySpending, summarize } from "@/lib/summary";
+import { DailyExpenseTimeline } from "@/components/widgets/DailyExpenseTimeline";
 import { getMockTransaction } from "@/lib/mock/transaction";
-import { summarize } from "@/lib/summary";
 import { ExpenseSummaryCard } from "@/components/widgets/ExpenseSummaryCard";
 import { IncomeSummaryCard } from "@/components/widgets/IncomeSummaryCard";
 import { NetFlowCard } from "@/components/widgets/NetFlowCard";
@@ -87,9 +88,8 @@ async function DashboardWidgets({
   const today = todayIn(TIME_ZONE);
   const period = resolvePeriod(params, today);
 
-  const { income, spent, incomeByCategory } = summarize(
-    getMockTransaction(period),
-  );
+  const transactions = getMockTransaction(period);
+  const { income, spent, incomeByCategory } = summarize(transactions);
   const budget = periodBudget(CYCLE_RULE, period, MONTHLY_BUDGET);
   const daysInCycle = periodLength(period);
   const elapsed = daysElapsed(period, today);
@@ -121,6 +121,14 @@ async function DashboardWidgets({
         safeDailySpend={safeDailySpend}
         daysLeft={daysLeft}
         ended={today > period.endDate}
+      />
+
+      <DailyExpenseTimeline
+        className="col-span-12"
+        points={dailySpending(transactions, period)}
+        today={today}
+        avgDaily={elapsed > 0 ? spent / elapsed : 0}
+        budget={budget}
       />
     </>
   );
