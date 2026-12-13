@@ -31,8 +31,8 @@ const HUE: Record<
   },
   income: {
     bg: "bg-blue-subtle",
-    icon: "text-blue",
-    bar: "bg-blue",
+    icon: "text-blue-strong",
+    bar: "bg-blue-strong",
     noun: "income",
   },
 };

@@ -38,12 +38,28 @@
   --color-rail-muted: #b3b9c6;
   --color-rail-active: #2a2d35;
 
-  /* Custom Colors */
-  --color-orange: #e8835a;
+  /* Hue families: -subtle = card surface, base = soft fill, -strong = icon / emphasis / primary mark */
+
+  /* Semantic: expense */
   --color-orange-subtle: #fdede2;
+  --color-orange: #f4a07a;
   --color-orange-strong: #c2410c;
-  --color-blue: #1d4ed8;
+
+  /* Semantic: income */
   --color-blue-subtle: #e3edfb;
+  --color-blue: #8fb4f0;
+  --color-blue-strong: #375bbf;
+
+  /* Decorative (no meaning); mint is built on the accent */
+  --color-mint-subtle: #e7f0e3;
+  --color-mint: #acc8a2;
+  --color-mint-strong: #3d6b30;
+  --color-lilac-subtle: #eeeafb;
+  --color-lilac: #b9a8ee;
+  --color-lilac-strong: #5b3fc4;
+  --color-butter-subtle: #fbf3d6;
+  --color-butter: #ebcb6b;
+  --color-butter-strong: #7a5c00;
 
   --color-positive: #86efac;
   --color-warning: #fdba74;

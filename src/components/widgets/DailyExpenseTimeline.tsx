@@ -18,9 +18,9 @@ const MODE_OPTIONS: { value: Mode; label: string }[] = [
 ];
 
 const BAR = {
-  idle: "bg-orange",
+  idle: "bg-orange-strong/70",
   selected: "bg-rail",
-  upcoming: "bg-rail-icon",
+  upcoming: "bg-white",
 };
 
 const LEGEND = [
@@ -94,7 +94,7 @@ export function DailyExpenseTimeline({
         <div className="flex items-center gap-3">
           <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white">
             <ChartColumn
-              className="text-orange-strong"
+              className="text-rail"
               size={18}
             />
           </div>

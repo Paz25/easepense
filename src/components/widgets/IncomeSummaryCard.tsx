@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 import { formatRupiah } from "@/lib/formats";
 
 /** One shade per row, largest first; anything past the second becomes "Other". */
-const SHADES = ["bg-blue", "bg-blue/60", "bg-blue/30"];
+const SHADES = ["bg-blue-strong", "bg-blue-strong/60", "bg-blue-strong/30"];
 
 type CategoryShare = {
   category: string;
@@ -48,7 +48,7 @@ export function IncomeSummaryCard({
       <div className="flex items-center gap-3">
         <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white">
           <ArrowUpRight
-            className="text-blue"
+            className="text-blue-strong"
             size={18}
           />
         </div>

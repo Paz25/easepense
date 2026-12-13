@@ -43,27 +43,31 @@ Soft and flat: tinted surfaces, large radii, no borders or shadows on cards.
 
 Token values live in `globals.css` (`@theme`). Avoid Tailwind palette colors (`slate-*`, `gray-*`); `white` and `black` are fine.
 
-| Role                                                 | Class                                                   |
-| ---------------------------------------------------- | ------------------------------------------------------- |
-| Page background / main panel                         | `bg-canvas` / `bg-white`                            |
-| Primary text                                         | default black (no class)                                |
-| Secondary text: on the white panel / on tinted cards | `text-muted` / `text-ink`                           |
-| Control background / hover                           | `bg-subtle` / `hover:bg-subtle-hover`               |
-| Dark surface (sidebar, dark card, avatar)            | `bg-rail text-white`                                  |
-| On dark: secondary text / divider                    | `text-rail-muted` / `border-rail-line`              |
-| Sidebar item: idle / hover / active                  | `text-rail-icon` / `bg-rail-active` / `bg-accent` |
-| Expense: surface / emphasis                          | `bg-orange-subtle` / `orange-strong`                |
-| Income: surface / emphasis                           | `bg-blue-subtle` / `blue`                           |
-| Amount on dark: zero or above / negative             | `text-positive` / `text-warning`                    |
+| Role                                                                                 | Class                                             |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------- | --- |
+| Page background / main panel                                                         | `bg-canvas` / `bg-white`                          |
+| Primary text                                                                         | default black (no class)                          |
+| Secondary text: on the white panel / on tinted cards                                 | `text-muted` / `text-ink`                         |
+| Control background / hover                                                           | `bg-subtle` / `hover:bg-subtle-hover`             |
+| Dark surface (sidebar, dark card, avatar)                                            | `bg-rail text-white`                              |
+| On dark: secondary text / divider                                                    | `text-rail-muted` / `border-rail-line`            |
+| Sidebar item: idle / hover / active                                                  | `text-rail-icon` / `bg-rail-active` / `bg-accent` |
+| Hue family (each has `-subtle` surface / base soft fill / `-strong` icon + emphasis) | `orange`, `blue`, `mint`, `lilac`, `butter`       |
+| Semantic hues: expense / income (only where money direction matters)                 | `orange` / `blue`                                 |
+| Decorative hues: analytical cards, no meaning; neighbours must differ                | `mint`, `lilac`, `butter`                         |     |
+| Amount on dark: zero or above / negative                                             | `text-positive` / `text-warning`                  |
 
 - Each card uses one hue: subtle surface, strong accent for its icon and bars
 - Shades within a category come from opacity (`bg-blue`, `bg-blue/60`, `bg-blue/30`), not new colors
 - `positive` and `warning` are pale: dark surfaces only
+- Text on pastel is always black or `text-ink`; never use a soft hue for text
+- Bars whose length is the data use `-strong` or `-strong/70` (≥ 3:1); soft fills only for composition with white gaps and a legend that states the values
+- Multi-series cards (e.g. Spending mix) sit on neutral `bg-subtle`; each series keeps its own fixed hue
 
 ### Radius
 
-| Class                    | Use                            |
-| ------------------------ | ------------------------------ |
+| Class                  | Use                            |
+| ---------------------- | ------------------------------ |
 | `rounded-panel` (32px) | App shell: sidebar, main panel |
 | `rounded-card` (28px)  | Widget cards                   |
 | `rounded-3xl` (24px)   | Popovers, sidebar items        |
@@ -75,32 +79,32 @@ Token values live in `globals.css` (`@theme`). Avoid Tailwind palette colors (`s
 
 Use `gap` on flex/grid for spacing between siblings. Margin is for exceptions: `mt-auto` pins card footers to the bottom, small `mt`/`mb` inside popovers.
 
-| Where                             | Classes                                                                               |
-| --------------------------------- | ------------------------------------------------------------------------------------- |
-| App shell                         | `gap-4 p-4 sm:p-6`                                                                  |
-| Main panel                        | `px-5 py-6 sm:px-8 sm:py-7`                                                         |
-| Page sections (header → content) | `flex flex-col gap-6`                                                               |
-| Page header                       | `flex-wrap items-center justify-between gap-4`, controls `gap-2`                  |
-| Widget grid                       | `grid grid-cols-12 gap-4`                                                           |
-| Card                              | `p-6 gap-[18px] min-h-[250px]`                                                      |
-| Card header (icon tile + title)   | `gap-3`                                                                             |
-| Inside a card block               | `gap-2` (`gap-3` bar to legend, `gap-2.5` legend rows, `gap-1` label + value) |
-| Sidebar                           | `p-3 gap-3`, items `p-4`                                                          |
-| Popover                           | `p-4`, `mt-2` from its trigger                                                    |
+| Where                            | Classes                                                                       |
+| -------------------------------- | ----------------------------------------------------------------------------- |
+| App shell                        | `gap-4 p-4 sm:p-6`                                                            |
+| Main panel                       | `px-5 py-6 sm:px-8 sm:py-7`                                                   |
+| Page sections (header → content) | `flex flex-col gap-6`                                                         |
+| Page header                      | `flex-wrap items-center justify-between gap-4`, controls `gap-2`              |
+| Widget grid                      | `grid grid-cols-12 gap-4`                                                     |
+| Card                             | `p-6 gap-[18px] min-h-[250px]`                                                |
+| Card header (icon tile + title)  | `gap-3`                                                                       |
+| Inside a card block              | `gap-2` (`gap-3` bar to legend, `gap-2.5` legend rows, `gap-1` label + value) |
+| Sidebar                          | `p-3 gap-3`, items `p-4`                                                      |
+| Popover                          | `p-4`, `mt-2` from its trigger                                                |
 
 ### Typography
 
 Plus Jakarta Sans (`font-sans`).
 
-| Use              | Classes                                                                      |
-| ---------------- | ---------------------------------------------------------------------------- |
-| Page title       | `text-title font-extrabold`                                                |
-| Card title       | `font-bold` (16px)                                                         |
-| Hero amount      | `text-4xl font-extrabold tracking-[-0.03em] leading-[1.05]`                |
-| Secondary amount | `text-xl font-bold`                                                        |
-| Control label    | `text-sm font-semibold`                                                    |
+| Use              | Classes                                                                  |
+| ---------------- | ------------------------------------------------------------------------ |
+| Page title       | `text-title font-extrabold`                                              |
+| Card title       | `font-bold` (16px)                                                       |
+| Hero amount      | `text-4xl font-extrabold tracking-[-0.03em] leading-[1.05]`              |
+| Secondary amount | `text-xl font-bold`                                                      |
+| Control label    | `text-sm font-semibold`                                                  |
 | Card body        | `text-[13px] text-ink`, key figures in `<strong className="text-black">` |
-| Caption          | `text-xs`                                                                  |
+| Caption          | `text-xs`                                                                |
 
 Always add `tabular-nums` to amounts and to percentages that stand out as figures.
 
