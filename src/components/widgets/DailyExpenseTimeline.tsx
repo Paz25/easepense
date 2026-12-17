@@ -19,8 +19,8 @@ const MODE_OPTIONS: { value: Mode; label: string }[] = [
 
 const BAR = {
   idle: "bg-orange-strong/70",
-  selected: "bg-rail",
-  upcoming: "bg-white",
+  selected: "bg-fg",
+  upcoming: "bg-panel",
 };
 
 const LEGEND = [
@@ -92,7 +92,7 @@ export function DailyExpenseTimeline({
     <Card className={cn("bg-surface", className)}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white">
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-panel">
             <ChartColumn
               className="text-rail"
               size={18}
@@ -113,7 +113,7 @@ export function DailyExpenseTimeline({
         aria-live="polite"
       >
         {readout} ·{" "}
-        <strong className="tabular-nums text-black">
+        <strong className="tabular-nums text-fg">
           {isUpcoming(activePoint) ? "upcoming" : formatRupiah(values[active])}
         </strong>
       </p>

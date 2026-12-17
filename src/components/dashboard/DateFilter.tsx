@@ -132,7 +132,7 @@ export default function DateFilter({ rule, period, current }: Props) {
           aria-label="Date filter"
           inert={!open}
           className={cn(
-            "absolute right-0 top-full z-20 mt-2 w-80 rounded-3xl bg-white p-4 shadow-xl ring-1 ring-black/5",
+            "absolute right-0 top-full z-20 mt-2 w-80 rounded-3xl bg-panel p-4 shadow-xl ring-1 ring-black/5 dark:ring-white/10",
             "origin-top-right transition duration-200 ease-out",
             open
               ? "opacity-100 scale-100"
@@ -203,8 +203,8 @@ export default function DateFilter({ rule, period, current }: Props) {
                     className={cn(
                       "size-9 rounded-full text-sm transition-colors duration-150",
                       isStart || isEnd
-                        ? "bg-black text-white"
-                        : "hover:bg-ink/15",
+                        ? "bg-fg text-panel"
+                        : "hover:bg-accent/15",
                     )}
                   >
                     {Number(day.slice(8))}

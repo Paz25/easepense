@@ -41,21 +41,22 @@ Soft and flat: tinted surfaces, large radii, no borders or shadows on cards.
 
 ### Color
 
-Token values live in `globals.css` (`@theme`). Avoid Tailwind palette colors (`slate-*`, `gray-*`); `white` and `black` are fine.
+Token values live in `globals.css` (`@theme`, dark values in `.dark`). Avoid Tailwind palette colors (`slate-*`, `gray-*`). Use `panel` / `fg` instead of `white` / `black`; literal `white` / `black` only on surfaces that never change (`rail`, `accent`).
 
-| Role                                                                                 | Class                                             |
+| Role                                                                                 | Class                                             |     |
 | ------------------------------------------------------------------------------------ | ------------------------------------------------- | --- |
-| Page background / main panel                                                         | `bg-canvas` / `bg-white`                          |
-| Primary text                                                                         | default black (no class)                          |
-| Secondary text: on the white panel / on tinted cards                                 | `text-muted` / `text-ink`                         |
-| Control background / hover                                                           | `bg-subtle` / `hover:bg-subtle-hover`             |
-| Dark surface (sidebar, dark card, avatar)                                            | `bg-rail text-white`                              |
-| On dark: secondary text / divider                                                    | `text-rail-muted` / `border-rail-line`            |
-| Sidebar item: idle / hover / active                                                  | `text-rail-icon` / `bg-rail-active` / `bg-accent` |
-| Hue family (each has `-subtle` surface / base soft fill / `-strong` icon + emphasis) | `orange`, `blue`, `mint`, `lilac`, `butter`       |
-| Semantic hues: expense / income (only where money direction matters)                 | `orange` / `blue`                                 |
+| Page background / main panel, popover, icon tile, track                              | `bg-canvas` / `bg-panel`                          |     |
+| Primary text                                                                         | `text-fg` (body default, no class needed)         |     |
+| Inverse (selected chip, active segment, avatar)                                      | `bg-fg text-panel`                                |     |
+| Secondary text: on the white panel / on tinted cards                                 | `text-muted` / `text-ink`                         |     |
+| Control background / hover                                                           | `bg-subtle` / `hover:bg-subtle-hover`             |     |
+| Dark surface (sidebar, dark card, avatar)                                            | `bg-rail text-white`                              |     |
+| On dark: secondary text / divider                                                    | `text-rail-muted` / `border-rail-line`            |     |
+| Sidebar item: idle / hover / active                                                  | `text-rail-icon` / `bg-rail-active` / `bg-accent` |     |
+| Hue family (each has `-subtle` surface / base soft fill / `-strong` icon + emphasis) | `orange`, `blue`, `mint`, `lilac`, `butter`       |     |
+| Semantic hues: expense / income (only where money direction matters)                 | `orange` / `blue`                                 |     |
 | Decorative hues: analytical cards, no meaning; neighbours must differ                | `mint`, `lilac`, `butter`                         |     |
-| Amount on dark: zero or above / negative                                             | `text-positive` / `text-warning`                  |
+| Amount on dark: zero or above / negative                                             | `text-positive` / `text-warning`                  |     |
 
 - Each card uses one hue: subtle surface, strong accent for its icon and bars
 - Shades within a category come from opacity (`bg-blue`, `bg-blue/60`, `bg-blue/30`), not new colors
@@ -96,15 +97,15 @@ Use `gap` on flex/grid for spacing between siblings. Margin is for exceptions: `
 
 Plus Jakarta Sans (`font-sans`).
 
-| Use              | Classes                                                                  |
-| ---------------- | ------------------------------------------------------------------------ |
-| Page title       | `text-title font-extrabold`                                              |
-| Card title       | `font-bold` (16px)                                                       |
-| Hero amount      | `text-4xl font-extrabold tracking-[-0.03em] leading-[1.05]`              |
-| Secondary amount | `text-xl font-bold`                                                      |
-| Control label    | `text-sm font-semibold`                                                  |
-| Card body        | `text-[13px] text-ink`, key figures in `<strong className="text-black">` |
-| Caption          | `text-xs`                                                                |
+| Use              | Classes                                                               |
+| ---------------- | --------------------------------------------------------------------- |
+| Page title       | `text-title font-extrabold`                                           |
+| Card title       | `font-bold` (16px)                                                    |
+| Hero amount      | `text-4xl font-extrabold tracking-[-0.03em] leading-[1.05]`           |
+| Secondary amount | `text-xl font-bold`                                                   |
+| Control label    | `text-sm font-semibold`                                               |
+| Card body        | `text-[13px] text-ink`, key figures in `<strong className="text-fg">` |
+| Caption          | `text-xs`                                                             |
 
 Always add `tabular-nums` to amounts and to percentages that stand out as figures.
 
@@ -114,13 +115,13 @@ Always add `tabular-nums` to amounts and to percentages that stand out as figure
 - Header control: `h-12 rounded-full bg-subtle`, `px-4`; icon-only is `size-12`
 - Small icon button (popover): `size-9 rounded-full`
 - Bars: `h-2.5 rounded-full`, white track on tinted cards; use `ProgressBar` / `StackedBar`
-- Popover: `rounded-3xl bg-white shadow-xl ring-1 ring-black/5`, the only elevated surface
+- Popover: `rounded-3xl bg-panel shadow-xl ring-1 ring-black/5`, the only elevated surface
 - Icons: `lucide-react`, `size={18}` (sidebar `size={20}`)
 - Motion: `transition-colors` on hover; popovers fade and scale from 95% over 200ms `ease-out`
 - Loading: `Suspense` fallback with `animate-pulse`, matching the final element's size and radius
 
 ## Rules
 
-1. Always hold a You Arent Gonna Need it mentality. Do not overengineer. Never expand scope without permission. Always suggest possible scope improvements for work if they make sense. All work must be justifiable. Assess where on the scale of "quick and dirty" to "production grade" a project is for how much engineering you do**.**
+1. Always hold a You Arent Gonna Need it mentality. Do not overengineer. Never create a function just to use it 2 - 3 times. Never expand scope without permission. Always suggest possible scope improvements for work if they make sense. All work must be justifiable. Assess where on the scale of "quick and dirty" to "production grade" a project is for how much engineering you do**.**
 2. Never write directly into the codebase if the changes will alter system flow. The only permissable direct alteration of files are only to change styling of the UI, mock data, or small tweak (refactor) of functions/declarations that will saves time instead of writing it manually.
 3. For big alteration (the one mentioned in point 2), list what file should the programmer alter/add, what's the code added/altered, what will the code do, and why should we add those into the projects. Do it step by step, in detail, to make sure the programmer won't have to ask for clarification and won't have any struggle in doing it themself, and understand why should the alteration be in the first place.

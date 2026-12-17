@@ -18,7 +18,9 @@ export default function Sidebar() {
               key={item.href}
               href={item.href}
               className={`flex items-center justify-center p-4 rounded-3xl transition-colors ${
-                isActive ? "bg-accent" : "text-rail-icon hover:bg-rail-active"
+                isActive
+                  ? "bg-accent text-black"
+                  : "text-rail-icon hover:bg-rail-active"
               }`}
             >
               <item.icon size={20} />

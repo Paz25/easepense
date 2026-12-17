@@ -30,7 +30,7 @@ export function ExpenseSummaryCard({
   return (
     <Card className={cn("bg-orange-subtle", className)}>
       <div className="flex items-center gap-3">
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white">
+        <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-panel">
           <ArrowDownRight
             className="text-orange-strong"
             size={18}
@@ -45,7 +45,7 @@ export function ExpenseSummaryCard({
         </p>
         <p className="text-[13px] text-ink">
           Average{" "}
-          <strong className="tabular-nums text-black">
+          <strong className="tabular-nums text-fg">
             {formatRupiah(averagePerDay)}
           </strong>{" "}
           / day · day {daysElapsed} of {daysInCycle}
@@ -55,14 +55,14 @@ export function ExpenseSummaryCard({
       <div className="mt-auto flex flex-col gap-2">
         <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-[13px] text-ink">
           <span>
-            <strong className="tabular-nums text-black">
+            <strong className="tabular-nums text-fg">
               {formatPercent(usedPercent)}
             </strong>{" "}
             of the {formatRupiah(budget)} budget
           </span>
           <span>
             Projected{" "}
-            <strong className="tabular-nums text-black">
+            <strong className="tabular-nums text-fg">
               {formatRupiah(projected)}
             </strong>
           </span>
@@ -72,7 +72,7 @@ export function ExpenseSummaryCard({
           marker={elapsedPercent}
           label={`${formatPercent(usedPercent)} of budget used`}
           fillClassName="bg-orange-strong"
-          trackClassName="bg-white"
+          trackClassName="bg-panel"
         />
 
         {over ? (

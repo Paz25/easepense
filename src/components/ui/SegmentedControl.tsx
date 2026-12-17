@@ -19,7 +19,7 @@ export function SegmentedControl<T extends string>({
     <div
       role="group"
       aria-label={label}
-      className="flex rounded-full bg-white p-1"
+      className="flex rounded-full bg-panel p-1"
     >
       {options.map((option) => {
         const active = option.value === value;
@@ -32,7 +32,7 @@ export function SegmentedControl<T extends string>({
             onClick={() => onChange(option.value)}
             className={cn(
               "h-9 px-4 rounded-full text-sm font-semibold transition-colors cursor-pointer",
-              active ? "bg-rail text-white" : "text-ink hover:bg-subtle",
+              active ? "bg-fg text-panel" : "text-ink hover:bg-subtle",
             )}
           >
             {option.label}

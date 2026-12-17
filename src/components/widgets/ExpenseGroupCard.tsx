@@ -29,7 +29,7 @@ export function ExpenseGroupCard({ spent, expenseByGroup, className }: Props) {
   return (
     <Card className={cn("bg-surface ", className)}>
       <div className="flex items-center gap-3">
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white">
+        <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-panel">
           <ChartPie
             className="text-rail"
             size={18}
@@ -73,9 +73,7 @@ export function ExpenseGroupCard({ spent, expenseByGroup, className }: Props) {
                   {g.group}
                 </span>
                 <span className="tabular-nums text-ink">
-                  <strong className="text-black">
-                    {formatRupiah(g.amount)}
-                  </strong>{" "}
+                  <strong className="text-fg">{formatRupiah(g.amount)}</strong>{" "}
                   · {formatPercent(g.share * 100)}
                 </span>
               </li>

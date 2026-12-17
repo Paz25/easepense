@@ -66,7 +66,7 @@ export function CategoryBreakdownCard({
     <Card className={cn(hue.bg, className)}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white">
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-panel">
             <ChartBar
               className={cn("transition-colors", hue.icon)}
               size={18}
@@ -94,9 +94,7 @@ export function CategoryBreakdownCard({
               <div className="flex items-center justify-between gap-3 text-[13px]">
                 <span className="truncate text-ink">{r.category}</span>
                 <span className="shrink-0 tabular-nums text-ink">
-                  <strong className="text-black">
-                    {formatRupiah(r.amount)}
-                  </strong>{" "}
+                  <strong className="text-fg">{formatRupiah(r.amount)}</strong>{" "}
                   · {formatPercent(r.share * 100)}
                 </span>
               </div>
@@ -104,7 +102,7 @@ export function CategoryBreakdownCard({
                 value={(r.amount / largest) * 100}
                 label={`${r.category}: ${formatPercent(r.share * 100)} of ${hue.noun}`}
                 fillClassName={cn("transition-colors", hue.bar)}
-                trackClassName="bg-white"
+                trackClassName="bg-panel"
               />
             </li>
           ))}
