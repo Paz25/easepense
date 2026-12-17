@@ -1,6 +1,7 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
-:root {
+/* :root {
   --background: #ffffff;
   --foreground: #171717;
 }
@@ -17,10 +18,109 @@
     --background: #0a0a0a;
     --foreground: #ededed;
   }
+} */
+
+@theme {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+
+  /* Neutral */
+  --color-canvas: #e9eff7;
+  --color-muted: #5b6270;
+  --color-surface: #f6f8fb;
+  --color-subtle: #f2f4f8;
+  --color-subtle-hover: #e2e8f0;
+  --color-ink: #343942;
+  --color-panel: #ffffff;
+  --color-fg: #000000;
+
+  /* Sidebar */
+  --color-rail: #16181d;
+  --color-accent: #acc8a2;
+  --color-rail-icon: #a3a9b6;
+  --color-rail-line: #2e323b;
+  --color-rail-muted: #b3b9c6;
+  --color-rail-active: #2a2d35;
+
+  /* Hue families: -subtle = card surface, base = soft fill, -strong = icon / emphasis / primary mark */
+
+  /* Semantic: expense */
+  --color-orange-subtle: #fdede2;
+  --color-orange: #f4a07a;
+  --color-orange-strong: #c2410c;
+
+  /* Semantic: income */
+  --color-blue-subtle: #e3edfb;
+  --color-blue: #8fb4f0;
+  --color-blue-strong: #375bbf;
+
+  /* Decorative (no meaning); mint is built on the accent */
+  --color-mint-subtle: #e7f0e3;
+  --color-mint: #acc8a2;
+  --color-mint-strong: #3d6b30;
+  --color-lilac-subtle: #eeeafb;
+  --color-lilac: #b9a8ee;
+  --color-lilac-strong: #5b3fc4;
+  --color-butter-subtle: #fbf3d6;
+  --color-butter: #ebcb6b;
+  --color-butter-strong: #7a5c00;
+
+  --color-positive: #86efac;
+  --color-warning: #fdba74;
+
+  /* Panel */
+  --radius-card: 28px;
+  --radius-panel: 32px;
+
+  /* Text */
+  --text-title: 30px;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-canvas);
+  color: var(--color-fg);
+}
+
+/* Dark theme: same tokens, new values. Soft hues, accent, positive and warning stay. */
+.dark {
+  color-scheme: dark;
+
+  --color-canvas: #0f1115;
+  --color-panel: #191c22;
+  --color-fg: #f2f4f8;
+  --color-muted: #9aa1ae;
+  --color-ink: #c3c8d2;
+  --color-surface: #1f232a;
+  --color-subtle: #242832;
+  --color-subtle-hover: #2e333e;
+
+  --color-rail: #262a33;
+  --color-rail-line: #363b46;
+  --color-rail-active: #323743;
+
+  --color-orange-subtle: #33231b;
+  --color-orange-strong: #ffb08a;
+  --color-blue-subtle: #1c2638;
+  --color-blue-strong: #a9c4ff;
+  --color-mint-subtle: #1f2a1e;
+  --color-mint-strong: #b5d6a8;
+  --color-lilac-subtle: #262238;
+  --color-lilac-strong: #c4b3ff;
+  --color-butter-subtle: #2e2a1a;
+  --color-butter-strong: #f0d27a;
+}
+
+/* Fades scrolled content into the panel at its top and bottom padding. */
+@utility scroll-fade {
+  --fade: calc(var(--spacing) * 6);
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black var(--fade),
+    black calc(100% - var(--fade)),
+    transparent
+  );
+
+  @variant sm {
+    --fade: calc(var(--spacing) * 7);
+  }
 }
