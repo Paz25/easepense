@@ -11,6 +11,7 @@ import {
 } from "@/lib/cycle";
 import { dailySpending, summarize } from "@/lib/summary";
 import { getMockTransaction } from "@/lib/mock/transaction";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { ExpenseSummaryCard } from "@/components/widgets/ExpenseSummaryCard";
 import { IncomeSummaryCard } from "@/components/widgets/IncomeSummaryCard";
 import { NetFlowCard } from "@/components/widgets/NetFlowCard";
@@ -184,13 +185,14 @@ function DashboardView({ searchParams }: { searchParams: SearchParams }) {
           >
             <PeriodFilter searchParams={searchParams} />
           </Suspense>
+          <ThemeToggle />
           <button
             type="button"
             className="flex items-center gap-2 h-12 pl-1 pr-4 rounded-full bg-subtle hover:bg-subtle-hover transition-colors cursor-pointer"
           >
             <span
               aria-hidden="true"
-              className="flex items-center justify-center size-8 rounded-full bg-rail text-white text-sm font-semibold"
+              className="flex items-center justify-center size-8 rounded-full bg-fg text-panel   text-sm font-semibold"
             >
               P
             </span>

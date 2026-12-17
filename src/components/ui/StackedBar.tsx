@@ -18,11 +18,22 @@ export function StackedBar({
   className?: string;
 }) {
   return (
-    <div role="img" aria-label={label} className={cn("flex h-2.5 gap-[3px] overflow-hidden rounded-full bg-white", className)}>
+    <div
+      role="img"
+      aria-label={label}
+      className={cn(
+        "flex h-2.5 gap-[3px] overflow-hidden rounded-full bg-panel",
+        className,
+      )}
+    >
       {segments
         .filter((s) => s.share > 0)
         .map((s) => (
-          <div key={s.key} className={s.className} style={{ width: `${s.share * 100}%` }} />
+          <div
+            key={s.key}
+            className={s.className}
+            style={{ width: `${s.share * 100}%` }}
+          />
         ))}
     </div>
   );

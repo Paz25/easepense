@@ -8,10 +8,10 @@ import type { ExpenseGroup } from "@/types/transaction";
 
 /** One hue for the card; groups differ by opacity. */
 const SHADES: Record<ExpenseGroup, { swatch: string; stroke: string }> = {
-  Needs: { swatch: "bg-orange-strong", stroke: "stroke-orange-strong" },
-  Wants: { swatch: "bg-orange-strong/65", stroke: "stroke-orange-strong/65" },
-  Savings: { swatch: "bg-orange-strong/40", stroke: "stroke-orange-strong/40" },
-  Other: { swatch: "bg-orange-strong/20", stroke: "stroke-orange-strong/20" },
+  Needs: { swatch: "bg-orange", stroke: "stroke-orange" },
+  Wants: { swatch: "bg-butter", stroke: "stroke-butter" },
+  Savings: { swatch: "bg-mint", stroke: "stroke-mint" },
+  Other: { swatch: "bg-lilac", stroke: "stroke-lilac" },
 };
 
 type Props = {
@@ -27,11 +27,11 @@ export function ExpenseGroupCard({ spent, expenseByGroup, className }: Props) {
   );
 
   return (
-    <Card className={cn("bg-orange-subtle", className)}>
+    <Card className={cn("bg-surface ", className)}>
       <div className="flex items-center gap-3">
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white">
+        <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-panel">
           <ChartPie
-            className="text-orange-strong"
+            className="text-rail"
             size={18}
           />
         </div>
@@ -73,9 +73,7 @@ export function ExpenseGroupCard({ spent, expenseByGroup, className }: Props) {
                   {g.group}
                 </span>
                 <span className="tabular-nums text-ink">
-                  <strong className="text-black">
-                    {formatRupiah(g.amount)}
-                  </strong>{" "}
+                  <strong className="text-fg">{formatRupiah(g.amount)}</strong>{" "}
                   · {formatPercent(g.share * 100)}
                 </span>
               </li>

@@ -49,7 +49,7 @@ export function DonutChart({
           r={RADIUS}
           fill="none"
           strokeWidth={STROKE}
-          className="stroke-white"
+          className="stroke-panel"
         />
         {segments.map((s, i) => {
           const length = Math.max(s.share * 100 - gap, 0);
