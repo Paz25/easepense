@@ -44,24 +44,19 @@ export function IncomeSummaryCard({
   const rows = topWithOther(incomeByCategory);
 
   return (
-    <Card className={cn("bg-blue-subtle", className)}>
-      <div className="flex items-center gap-3">
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-panel">
-          <ArrowUpRight
-            className="text-blue-strong"
-            size={18}
-          />
-        </div>
-        <h2 className="font-bold">Income</h2>
-      </div>
-
-      <p className="tabular-nums text-4xl font-extrabold tracking-[-0.03em] leading-[1.05]">
+    <Card
+      icon={ArrowUpRight}
+      title="Income"
+      className={cn("bg-blue-subtle", className)}
+      iconClassName="text-blue-strong"
+    >
+      <p className="tabular-nums text-hero font-extrabold">
         {formatRupiah(income)}
       </p>
 
       <div className="mt-auto flex flex-col gap-3">
         {rows.length === 0 ? (
-          <p className="text-[13px] text-ink">No income in this cycle.</p>
+          <p className="text-body text-ink">No income in this cycle.</p>
         ) : (
           <>
             <StackedBar
@@ -76,7 +71,7 @@ export function IncomeSummaryCard({
               {rows.map((c, i) => (
                 <li
                   key={c.category}
-                  className="flex items-center justify-between text-[13px]"
+                  className="flex items-center justify-between text-body"
                 >
                   <span className="flex items-center gap-2 text-ink">
                     <span

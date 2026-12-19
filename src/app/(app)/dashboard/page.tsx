@@ -4,45 +4,25 @@ import DateFilter from "@/components/dashboard/DateFilter";
 import {
   daysElapsed,
   getPeriod,
-  isISODate,
   periodBudget,
   periodLength,
   todayIn,
+  resolvePeriod,
 } from "@/lib/cycle";
 import { dailySpending, summarize } from "@/lib/summary";
-import { getMockTransaction } from "@/lib/mock/transaction";
-import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import { CYCLE_RULE, TIME_ZONE } from "@/lib/settings";
+import { listTransactions } from "@/lib/data/transactions";
 import { ExpenseSummaryCard } from "@/components/widgets/ExpenseSummaryCard";
 import { IncomeSummaryCard } from "@/components/widgets/IncomeSummaryCard";
 import { NetFlowCard } from "@/components/widgets/NetFlowCard";
 import { DailyExpenseTimeline } from "@/components/widgets/DailyExpenseTimeline";
 import { CategoryBreakdownCard } from "@/components/widgets/CategoryBreakdownCard";
 import { ExpenseGroupCard } from "@/components/widgets/ExpenseGroupCard";
-import type { CycleRule, ISODate, Period } from "@/types/cycle";
 
-const TIME_ZONE = "Asia/Jakarta";
 // TODO: read from user settings once they exist.
-const CYCLE_RULE: CycleRule = { startDay: 1, split: "month" };
 const MONTHLY_BUDGET = 4_000_000;
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
-
-/** The period in `?from=&to=`, or today's period when missing or invalid. */
-function resolvePeriod(
-  { from, to }: Awaited<SearchParams>,
-  today: ISODate,
-): Period {
-  if (
-    typeof from === "string" &&
-    typeof to === "string" &&
-    isISODate(from) &&
-    isISODate(to) &&
-    from <= to
-  ) {
-    return { startDate: from, endDate: to };
-  }
-  return getPeriod(CYCLE_RULE, today);
-}
 
 const dateFormatter = new Intl.DateTimeFormat("en-GB", {
   weekday: "long",
@@ -74,7 +54,7 @@ async function PeriodFilter({ searchParams }: { searchParams: SearchParams }) {
   return (
     <DateFilter
       rule={CYCLE_RULE}
-      period={resolvePeriod(params, today)}
+      period={resolvePeriod(CYCLE_RULE, params, today)}
       current={getPeriod(CYCLE_RULE, today)}
     />
   );
@@ -89,9 +69,9 @@ async function DashboardWidgets({
   await connection();
 
   const today = todayIn(TIME_ZONE);
-  const period = resolvePeriod(params, today);
+  const period = resolvePeriod(CYCLE_RULE, params, today);
 
-  const transactions = getMockTransaction(period);
+  const transactions = await listTransactions(period);
   const { income, spent, incomeByCategory, expenseByCategory, expenseByGroup } =
     summarize(transactions);
   const budget = periodBudget(CYCLE_RULE, period, MONTHLY_BUDGET);
@@ -177,28 +157,13 @@ function DashboardView({ searchParams }: { searchParams: SearchParams }) {
             <Today />
           </Suspense>
         </div>
-        <div className="flex items-center flex-wrap-reverse gap-2">
-          <Suspense
-            fallback={
-              <div className="w-65 h-12 animate-pulse rounded-full bg-subtle" />
-            }
-          >
-            <PeriodFilter searchParams={searchParams} />
-          </Suspense>
-          <ThemeToggle />
-          <button
-            type="button"
-            className="flex items-center gap-2 h-12 pl-1 pr-4 rounded-full bg-subtle hover:bg-subtle-hover transition-colors cursor-pointer"
-          >
-            <span
-              aria-hidden="true"
-              className="flex items-center justify-center size-8 rounded-full bg-fg text-panel   text-sm font-semibold"
-            >
-              P
-            </span>
-            <span className="text-sm font-semibold">Pasha</span>
-          </button>
-        </div>
+        <Suspense
+          fallback={
+            <div className="h-12 w-full animate-pulse rounded-full bg-subtle sm:w-93" />
+          }
+        >
+          <PeriodFilter searchParams={searchParams} />
+        </Suspense>
       </header>
 
       <div

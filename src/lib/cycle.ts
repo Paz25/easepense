@@ -67,6 +67,34 @@ export function todayIn(timeZone: string): ISODate {
   return `${get("year")}-${get("month")}-${get("day")}`;
 }
 
+/** The current time in the given time zone, "HH:mm" (24-hour). */
+export function timeIn(timeZone: string): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(new Date());
+}
+
+/** The period in `?from=&to=`, or today's period when missing or invalid. */
+export function resolvePeriod(
+  rule: CycleRule,
+  { from, to }: { from?: string | string[]; to?: string | string[] },
+  today: ISODate,
+): Period {
+  if (
+    typeof from === "string" &&
+    typeof to === "string" &&
+    isISODate(from) &&
+    isISODate(to) &&
+    from <= to
+  ) {
+    return { startDate: from, endDate: to };
+  }
+  return getPeriod(rule, today);
+}
+
 export function monthOf(iso: ISODate): YearMonth {
   const [y, m] = iso.split("-").map(Number);
   return { year: y, month: m - 1 };

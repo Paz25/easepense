@@ -21,20 +21,16 @@ export function NetFlowCard({
   className,
 }: Props) {
   return (
-    <Card className={cn("bg-rail text-white", className)}>
-      <div className="flex items-center gap-3">
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-rail-line">
-          <Shuffle
-            className="text-white"
-            size={18}
-          />
-        </div>
-        <h2 className="font-bold">Net Flow</h2>
-      </div>
-
+    <Card
+      icon={Shuffle}
+      title="Net Flow"
+      className={cn("bg-rail text-white", className)}
+      iconClassName="text-white"
+      tileClassName="bg-rail-line"
+    >
       <p
         className={cn(
-          "tabular-nums text-4xl font-extrabold tracking-[-0.03em] leading-[1.05]",
+          "tabular-nums text-hero font-extrabold",
           net >= 0 ? "text-positive" : "text-warning",
         )}
       >
