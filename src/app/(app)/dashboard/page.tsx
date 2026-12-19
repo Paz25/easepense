@@ -135,7 +135,8 @@ async function DashboardWidgets({
       <ExpenseSummaryCard
         className="col-span-12 md:col-span-6 xl:col-span-5"
         spent={spent}
-        income={income}
+        balance={balance}
+        balanceLabel={wallet ? `${wallet.name} balance` : "total balance"}
         averagePerDay={averagePerDay}
         spendingDays={spendingDays}
         dailyBudget={dailyBudget}

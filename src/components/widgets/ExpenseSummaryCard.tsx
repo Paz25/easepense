@@ -6,8 +6,13 @@ import { formatPercent, formatRupiah } from "@/lib/formats";
 
 type Props = {
   spent: number;
-  /** Income in the same period (and wallet): what the spending is measured against. */
-  income: number;
+  /**
+   * Balance as of today (selected wallet, or all of them): what the
+   * spending is measured against.
+   */
+  balance: number;
+  /** How to name `balance`, e.g. "GoPay balance" or "total balance". */
+  balanceLabel: string;
   /** Spending divided by `spendingDays`. */
   averagePerDay: number;
   /** Days in the period with at least one expense. */
@@ -23,15 +28,17 @@ type Props = {
 
 export function ExpenseSummaryCard({
   spent,
-  income,
+  balance,
+  balanceLabel,
   averagePerDay,
   spendingDays,
   dailyBudget,
   className,
 }: Props) {
-  // Share of income spent; with no income, any spending fills the bar.
+  // Spending as a share of the balance; with no balance left, any spending
+  // fills the bar.
   const spentPercent =
-    income > 0 ? (spent / income) * 100 : spent > 0 ? 100 : 0;
+    balance > 0 ? (spent / balance) * 100 : spent > 0 ? 100 : 0;
 
   return (
     <Card
@@ -56,20 +63,20 @@ export function ExpenseSummaryCard({
 
       <div className="mt-auto flex flex-col gap-2">
         <p className="text-body text-ink">
-          {income > 0 ? (
+          {balance > 0 ? (
             <>
               <strong className="text-fg tabular-nums">
                 {formatPercent(spentPercent)}
               </strong>{" "}
-              of the {formatRupiah(income)} income
+              of the {balanceLabel}
             </>
           ) : (
-            "No income in this period"
+            "No balance left"
           )}
         </p>
         <ProgressBar
           value={spentPercent}
-          label={`${formatPercent(spentPercent)} of income spent`}
+          label={`Spending is ${formatPercent(spentPercent)} of the ${balanceLabel}`}
           fillClassName="bg-orange-strong"
           trackClassName="bg-panel"
         />
