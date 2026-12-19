@@ -1,0 +1,181 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import Link from "next/link";
+import { Camera, Plus } from "lucide-react";
+import { quickAddTransaction } from "@/app/(app)/transactions/actions";
+import { CategoryIcon } from "@/components/transactions/CategoryIcon";
+import { Select, type SelectOption } from "@/components/ui/Select";
+import { parseQuickAdd } from "@/lib/quickAdd";
+import {
+  EXPENSE_CATEGORIES,
+  INCOME_CATEGORIES,
+  type TransactionType,
+} from "@/types/transaction";
+import type { Wallet } from "@/types/wallet";
+
+const TYPE_OPTIONS: SelectOption[] = [
+  { value: "expense", label: "Expense" },
+  { value: "income", label: "Income" },
+  { value: "transfer", label: "Transfer" },
+];
+
+/** Category lists per type; transfers have none. */
+const CATEGORIES = { expense: EXPENSE_CATEGORIES, income: INCOME_CATEGORIES };
+
+type Props = {
+  wallets: Wallet[];
+  /** Opens the side panel for a detailed new transaction. */
+  detailsHref: string;
+};
+
+/**
+ * Floating bar at the bottom of the main panel: type "<amount> <name>
+ * <wallet>" (a transfer: "<amount> <name> <source> <target>") and press Enter
+ * to save it, dated now, with the chosen type and category. Both stay chosen
+ * for the next entry.
+ */
+export function QuickAdd({ wallets, detailsHref }: Props) {
+  const [type, setType] = useState<TransactionType>("expense");
+  const [category, setCategory] = useState<string>(EXPENSE_CATEGORIES[0]);
+  const [text, setText] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [saving, startSave] = useTransition();
+  const isTransfer = type === "transfer";
+
+  function changeType(next: string) {
+    const t = next as TransactionType; // TYPE_OPTIONS only offers these
+    setType(t);
+    if (t !== "transfer") setCategory(CATEGORIES[t][0]);
+    setError(null);
+  }
+
+  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (saving) return;
+    const parsed = parseQuickAdd(text, wallets, isTransfer ? 2 : 1);
+    if ("error" in parsed) {
+      setError(parsed.error);
+      return;
+    }
+
+    // Same field names as the side panel's form, so the server checks both
+    // the same way (e.g. a transfer's two wallets must differ).
+    const formData = new FormData();
+    formData.set("type", type);
+    formData.set("amount", String(parsed.amount));
+    formData.set("name", parsed.name);
+    if (isTransfer) {
+      formData.set("fromWalletId", parsed.walletIds[0]);
+      formData.set("toWalletId", parsed.walletIds[1]);
+    } else {
+      formData.set("walletId", parsed.walletIds[0]);
+      formData.set("category", category);
+    }
+
+    startSave(async () => {
+      const result = await quickAddTransaction(formData);
+      const messages = Object.values(result.errors);
+      if (messages.length > 0) {
+        setError(messages[0]);
+      } else {
+        setText("");
+        setError(null);
+      }
+    });
+  }
+
+  return (
+    // Pinned to the main panel (`relative` in the app layout), just above its
+    // bottom padding so the scroll-fade mask doesn't fade it. From `sm`,
+    // `w-fit` + `mx-auto` between the insets shrinks it to its content and
+    // centres it; on phones it spans the panel and the controls wrap below.
+    <form
+      onSubmit={onSubmit}
+      className="absolute inset-x-5 bottom-6 z-10 mx-auto flex flex-col gap-2 rounded-3xl bg-panel p-2 shadow-xl ring-1 ring-black/5 sm:inset-x-8 sm:bottom-7 sm:w-fit dark:ring-white/10"
+    >
+      {error && (
+        <p role="alert" className="px-4 pt-1 text-xs text-danger-strong">
+          {error}
+        </p>
+      )}
+
+      {/* Phones: compact dropdowns on top, input + buttons below.
+          From `sm`: everything in one row. */}
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="flex items-center gap-2">
+          <Select
+            aria-label="Type"
+            placement="top"
+            options={TYPE_OPTIONS}
+            defaultValue={type}
+            onChange={changeType}
+            className="h-9 font-semibold sm:h-12"
+          />
+          {/* `key` resets the choice when the type (and so the list) changes. */}
+          {type !== "transfer" && (
+            <Select
+              key={type}
+              aria-label="Category"
+              placement="top"
+              options={CATEGORIES[type].map((c) => ({
+                value: c,
+                label: c,
+                icon: <CategoryIcon category={c} small />,
+              }))}
+              defaultValue={category}
+              onChange={setCategory}
+              // Phones: fills the row, long names truncate.
+              className="h-9 min-w-0 flex-1 font-semibold sm:h-12 sm:flex-none"
+            />
+          )}
+        </div>
+
+        <div className="flex items-center gap-2">
+          <input
+            aria-label={
+              isTransfer
+                ? "Quick add: amount, name, source wallet, target wallet"
+                : "Quick add: amount, name, wallet"
+            }
+            value={text}
+            onChange={(e) => {
+              setText(e.target.value);
+              setError(null);
+            }}
+            // readOnly, not disabled: keeps focus for the next entry.
+            readOnly={saving}
+            autoComplete="off"
+            enterKeyHint="done"
+            // Short enough for a phone; the format is in the aria-label and
+            // the error messages.
+            placeholder={
+              isTransfer
+                ? `e.g. 500000 Top up ${wallets[0]?.name ?? ""} to ${wallets[1]?.name ?? ""}`
+                : `e.g. 35000 Kopi ${wallets[0]?.name ?? ""}`
+            }
+            className="h-12 min-w-0 flex-1 rounded-full bg-subtle px-4 text-sm transition-colors hover:bg-subtle-hover focus-ring read-only:opacity-60 sm:w-96 sm:flex-none"
+          />
+          {/* Placeholder for the receipt scan (OCR) feature: not wired up yet. */}
+          <button
+            type="button"
+            aria-disabled="true"
+            aria-label="Scan receipt (coming soon)"
+            title="Scan receipt (coming soon)"
+            className="focus-ring flex size-12 shrink-0 cursor-not-allowed items-center justify-center rounded-full bg-subtle text-muted"
+          >
+            <Camera size={18} />
+          </button>
+          <Link
+            href={detailsHref}
+            scroll={false}
+            className="focus-ring flex h-12 shrink-0 items-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-black transition-colors hover:bg-accent-hover"
+          >
+            <Plus size={18} />
+            <span className="sr-only sm:not-sr-only">Add details</span>
+          </Link>
+        </div>
+      </div>
+    </form>
+  );
+}

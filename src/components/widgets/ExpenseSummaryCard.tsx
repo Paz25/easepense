@@ -28,22 +28,17 @@ export function ExpenseSummaryCard({
   const ahead = usedPercent > elapsedPercent;
 
   return (
-    <Card className={cn("bg-orange-subtle", className)}>
-      <div className="flex items-center gap-3">
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-panel">
-          <ArrowDownRight
-            className="text-orange-strong"
-            size={18}
-          />
-        </div>
-        <h2 className="font-bold">Expenses</h2>
-      </div>
-
+    <Card
+      icon={ArrowDownRight}
+      title="Expenses"
+      className={cn("bg-orange-subtle", className)}
+      iconClassName="text-orange-strong"
+    >
       <div className="flex flex-col gap-2">
-        <p className="tabular-nums text-4xl font-extrabold tracking-[-0.03em] leading-[1.05]">
+        <p className="tabular-nums text-hero font-extrabold">
           {formatRupiah(spent)}
         </p>
-        <p className="text-[13px] text-ink">
+        <p className="text-body text-ink">
           Average{" "}
           <strong className="tabular-nums text-fg">
             {formatRupiah(averagePerDay)}
@@ -53,7 +48,7 @@ export function ExpenseSummaryCard({
       </div>
 
       <div className="mt-auto flex flex-col gap-2">
-        <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-[13px] text-ink">
+        <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-body text-ink">
           <span>
             <strong className="tabular-nums text-fg">
               {formatPercent(usedPercent)}
