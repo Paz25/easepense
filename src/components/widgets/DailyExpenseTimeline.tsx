@@ -33,7 +33,8 @@ type Props = {
   points: DailyPoint[];
   today: ISODate;
   avgDaily: number;
-  budget: number;
+  /** Income in the period: the cumulative mode's line, to compare spending with. */
+  income: number;
   className?: string;
 };
 
@@ -41,7 +42,7 @@ export function DailyExpenseTimeline({
   points,
   today,
   avgDaily,
-  budget,
+  income,
   className,
 }: Props) {
   const [mode, setMode] = useState<Mode>("daily");
@@ -63,10 +64,12 @@ export function DailyExpenseTimeline({
     isUpcoming(p) ? 0 : mode === "daily" ? p.amount : p.cumulative,
   );
 
+  // Daily: the average day. Cumulative: the income, so the bars show how
+  // close spending has come to what came in.
   const refLine =
     mode === "daily"
       ? { value: avgDaily, label: `Average ${formatRupiah(avgDaily)}` }
-      : { value: budget, label: `Budget ${formatRupiah(budget)}` };
+      : { value: income, label: `Income ${formatRupiah(income)}` };
   const max = Math.max(1, refLine.value, ...values);
 
   const last = points.length - 1;

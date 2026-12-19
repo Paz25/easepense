@@ -119,7 +119,10 @@ export default function DateFilter({ rule, period, current }: Props) {
           className="focus-ring flex items-center gap-2 w-full sm:w-65 h-12 px-4 rounded-full bg-subtle hover:bg-subtle-hover transition-colors cursor-pointer"
         >
           {/* Hidden on phones: the range text needs the room. */}
-          <Calendar size={18} className="hidden shrink-0 sm:block" />
+          <Calendar
+            size={18}
+            className="hidden shrink-0 sm:block"
+          />
           <span className="flex-1 text-sm font-semibold text-left truncate">
             {formatRange(period)}
           </span>

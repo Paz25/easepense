@@ -184,22 +184,6 @@ export function daysElapsed(period: Period, today: ISODate) {
   return Math.min(Math.max(n, 0), periodLength(period));
 }
 
-/**
- * The monthly budget prorated by day, e.g. 4.000.000 × 10 / 30 for a dekad
- * of a 30-day budget month. A custom range uses the month it startDates in.
- */
-export function periodBudget(
-  rule: CycleRule,
-  period: Period,
-  monthlyBudget: number,
-) {
-  const ym = budgetMonthOf(period.startDate, rule.startDay);
-  const monthDays =
-    budgetMonthStart(shiftMonth(ym, 1), rule.startDay) -
-    budgetMonthStart(ym, rule.startDay);
-  return Math.round((monthlyBudget * periodLength(period)) / monthDays);
-}
-
 /** Days of a month for a Monday-first calendar grid; `null` = leading blank. */
 export function getMonthDays({ year, month }: YearMonth): (ISODate | null)[] {
   const first = Date.UTC(year, month, 1) / DAY_MS;

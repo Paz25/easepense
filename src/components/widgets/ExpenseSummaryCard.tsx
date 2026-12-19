@@ -1,31 +1,44 @@
 import { ArrowDownRight } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { ProgressBar } from "@/components/ui/ProgressBar";
-
 import { cn } from "@/lib/cn";
 import { formatPercent, formatRupiah } from "@/lib/formats";
 
 type Props = {
   spent: number;
-  budget: number;
-  daysElapsed: number;
-  daysInCycle: number;
+  /**
+   * Balance as of today (selected wallet, or all of them): what the
+   * spending is measured against.
+   */
+  balance: number;
+  /** How to name `balance`, e.g. "GoPay balance" or "total balance". */
+  balanceLabel: string;
+  /** Spending divided by `spendingDays`. */
+  averagePerDay: number;
+  /** Days in the period with at least one expense. */
+  spendingDays: number;
+  /**
+   * The balance as of today (selected wallet, or all of them) per day for the
+   * rest of the period (`days`, today included). Zero or less shows "no
+   * balance left". Leave out when the period doesn't contain today.
+   */
+  dailyBudget?: { amount: number; days: number };
   className: string;
 };
 
 export function ExpenseSummaryCard({
   spent,
-  budget,
-  daysElapsed,
-  daysInCycle,
+  balance,
+  balanceLabel,
+  averagePerDay,
+  spendingDays,
+  dailyBudget,
   className,
 }: Props) {
-  const averagePerDay = daysElapsed > 0 ? spent / daysElapsed : 0;
-  const projected = averagePerDay * daysInCycle;
-  const usedPercent = budget > 0 ? (spent / budget) * 100 : 0;
-  const elapsedPercent = (daysElapsed / daysInCycle) * 100;
-  const over = usedPercent >= 100;
-  const ahead = usedPercent > elapsedPercent;
+  // Spending as a share of the balance; with no balance left, any spending
+  // fills the bar.
+  const spentPercent =
+    balance > 0 ? (spent / balance) * 100 : spent > 0 ? 100 : 0;
 
   return (
     <Card
@@ -35,52 +48,56 @@ export function ExpenseSummaryCard({
       iconClassName="text-orange-strong"
     >
       <div className="flex flex-col gap-2">
-        <p className="tabular-nums text-hero font-extrabold">
+        <p className="text-hero font-extrabold tabular-nums">
           {formatRupiah(spent)}
         </p>
         <p className="text-body text-ink">
           Average{" "}
-          <strong className="tabular-nums text-fg">
+          <strong className="text-fg tabular-nums">
             {formatRupiah(averagePerDay)}
           </strong>{" "}
-          / day · day {daysElapsed} of {daysInCycle}
+          / day · {spendingDays} {spendingDays === 1 ? "day" : "days"} with
+          spending
         </p>
       </div>
 
       <div className="mt-auto flex flex-col gap-2">
-        <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-body text-ink">
-          <span>
-            <strong className="tabular-nums text-fg">
-              {formatPercent(usedPercent)}
-            </strong>{" "}
-            of the {formatRupiah(budget)} budget
-          </span>
-          <span>
-            Projected{" "}
-            <strong className="tabular-nums text-fg">
-              {formatRupiah(projected)}
-            </strong>
-          </span>
-        </div>
+        <p className="text-body text-ink">
+          {balance > 0 ? (
+            <>
+              <strong className="text-fg tabular-nums">
+                {formatPercent(spentPercent)}
+              </strong>{" "}
+              of the {balanceLabel}
+            </>
+          ) : (
+            "No balance left"
+          )}
+        </p>
         <ProgressBar
-          value={usedPercent}
-          marker={elapsedPercent}
-          label={`${formatPercent(usedPercent)} of budget used`}
+          value={spentPercent}
+          label={`Spending is ${formatPercent(spentPercent)} of the ${balanceLabel}`}
           fillClassName="bg-orange-strong"
           trackClassName="bg-panel"
         />
-
-        {over ? (
-          <span className="text-xs text-ink">
-            This cycle&apos;s budget is used up.
-          </span>
-        ) : (
-          <span className="text-xs text-ink">
-            <strong className={cn(ahead && "text-orange-strong")}>
-              {ahead ? "Spending ahead of pace" : "Spending below pace"}
-            </strong>{" "}
-            ({formatPercent(elapsedPercent)} of the cycle elapsed).
-          </span>
+        {dailyBudget && (
+          <p className="text-xs text-ink">
+            {dailyBudget.amount > 0 ? (
+              <>
+                Budget{" "}
+                <strong className="text-fg tabular-nums">
+                  {formatRupiah(dailyBudget.amount)}
+                </strong>{" "}
+                / day for the next {dailyBudget.days}{" "}
+                {dailyBudget.days === 1 ? "day" : "days"}, today included
+              </>
+            ) : (
+              // Zero or negative balance: nothing left to spread.
+              <strong className="text-orange-strong">
+                No balance left for the rest of this period
+              </strong>
+            )}
+          </p>
         )}
       </div>
     </Card>
