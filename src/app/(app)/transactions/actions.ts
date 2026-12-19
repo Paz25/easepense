@@ -31,7 +31,6 @@ export async function saveTransaction(
   id: string | null,
   formData: FormData,
 ): Promise<FormState> {
-  // TODO: check the logged-in user here once auth exists.
   const result = await parseForm(formData);
   if ("errors" in result) return result;
 
@@ -61,7 +60,6 @@ export async function quickAddTransaction(
 }
 
 export async function deleteTransaction(id: string, returnTo: string) {
-  // TODO: check the logged-in user here once auth exists.
   await removeTransaction(id);
   revalidatePath("/", "layout");
   redirect(safeReturn(returnTo), RedirectType.replace);
