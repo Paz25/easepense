@@ -7,6 +7,7 @@ import {
 import { addDays, periodLength } from "@/lib/cycle";
 import type { Period } from "@/types/cycle";
 import type { CategoryShare, DailyPoint, GroupShare } from "@/types/summary";
+import type { Wallet, WalletSummary } from "@/types/wallet";
 
 /** Totals for a list of transactions (already filtered to one period). */
 export function summarize(transactions: Transaction[]) {
@@ -46,13 +47,11 @@ export function summarize(transactions: Transaction[]) {
     spent,
     incomeByCategory: rankCategories(incomeTotals, income),
     expenseByCategory: rankCategories(expenseTotals, spent),
-    expenseByGroup: EXPENSE_GROUPS.map(
-      (group): GroupShare => ({
-        group,
-        amount: groupTotals[group],
-        share: spent > 0 ? groupTotals[group] / spent : 0,
-      }),
-    ),
+    expenseByGroup: EXPENSE_GROUPS.map((group): GroupShare => ({
+      group,
+      amount: groupTotals[group],
+      share: spent > 0 ? groupTotals[group] / spent : 0,
+    })),
   };
 }
 
@@ -106,4 +105,38 @@ export function topWithOther(
       share: rest.reduce((sum, c) => sum + c.share, 0),
     },
   ];
+}
+
+/**
+ * Each wallet's current balance (opening + income − expenses ± transfers) and
+ * how many transactions touch it. Pass every active transaction, any date.
+ */
+export function summarizeWallets(
+  wallets: Wallet[],
+  transactions: Transaction[],
+): WalletSummary[] {
+  const byId = new Map(
+    wallets.map((w) => [
+      w.id,
+      { ...w, balance: w.openingBalance, transactionCount: 0 },
+    ]),
+  );
+  /** Moves `amount` into (or, negative, out of) a wallet and counts it. */
+  const add = (walletId: string, amount: number) => {
+    const wallet = byId.get(walletId);
+    if (!wallet) return; // a wallet that no longer exists
+    wallet.balance += amount;
+    wallet.transactionCount += 1;
+  };
+
+  for (const t of transactions) {
+    if (t.type === "income") add(t.walletId, t.amount);
+    else if (t.type === "expense") add(t.walletId, -t.amount);
+    else {
+      add(t.fromWalletId, -t.amount);
+      add(t.toWalletId, t.amount);
+    }
+  }
+  // A Map keeps insertion order, so this is the wallets' own order.
+  return [...byId.values()];
 }

@@ -13,10 +13,22 @@ type Props = {
   options: { value: string; label: string }[];
   /** The active value; undefined shows the "all" option. */
   value?: string;
+  /** Size and font of the trigger; compact (`h-9`) for filter rows. */
+  className?: string;
 };
 
-/** A dropdown that filters the list by writing its choice into the URL. */
-export function FilterSelect({ param, label, allLabel, options, value }: Props) {
+/**
+ * A dropdown that filters the page by writing its choice into the URL,
+ * keeping the other search params (period, other filters).
+ */
+export function FilterSelect({
+  param,
+  label,
+  allLabel,
+  options,
+  value,
+  className = "h-9 font-semibold",
+}: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -38,7 +50,7 @@ export function FilterSelect({ param, label, allLabel, options, value }: Props) 
       defaultValue={value ?? ""}
       onChange={onChange}
       options={[{ value: "", label: allLabel }, ...options]}
-      className="h-9 font-semibold"
+      className={className}
     />
   );
 }

@@ -95,7 +95,10 @@ export function QuickAdd({ wallets, detailsHref }: Props) {
       className="absolute inset-x-5 bottom-6 z-10 mx-auto flex flex-col gap-2 rounded-3xl bg-panel p-2 shadow-xl ring-1 ring-black/5 sm:inset-x-8 sm:bottom-7 sm:w-fit dark:ring-white/10"
     >
       {error && (
-        <p role="alert" className="px-4 pt-1 text-xs text-danger-strong">
+        <p
+          role="alert"
+          className="px-4 pt-1 text-xs text-danger-strong"
+        >
           {error}
         </p>
       )}
@@ -121,7 +124,12 @@ export function QuickAdd({ wallets, detailsHref }: Props) {
               options={CATEGORIES[type].map((c) => ({
                 value: c,
                 label: c,
-                icon: <CategoryIcon category={c} small />,
+                icon: (
+                  <CategoryIcon
+                    category={c}
+                    small
+                  />
+                ),
               }))}
               defaultValue={category}
               onChange={setCategory}
