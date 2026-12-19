@@ -10,8 +10,8 @@ export default function Sidebar() {
   return (
     // `relative`, and no overflow clipping: the profile menu is positioned
     // against the sidebar and must be able to stick out of it.
-    <aside className="relative shrink-0 flex md:flex-col items-center gap-3 p-3 bg-rail rounded-panel">
-      <nav className="flex md:flex-col items-center gap-3">
+    <aside className="relative shrink-0 flex md:flex-col items-center gap-1 p-2 md:gap-3 md:p-3 bg-rail rounded-panel">
+      <nav className="flex md:flex-col items-center gap-1 md:gap-3">
         {navItems.map((item) => {
           const isActive =
             pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -23,8 +23,8 @@ export default function Sidebar() {
               aria-label={item.title}
               title={item.title}
               aria-current={isActive ? "page" : undefined}
-              // 48px items on phones (fits the bottom bar), 52px on desktop.
-              className={`focus-ring-rail flex items-center justify-center p-3.5 md:p-4 rounded-3xl transition-colors ${
+              // 44px items on phones (5 items + avatar fit a 360px bottom bar), 52px on desktop.
+              className={`focus-ring-rail flex items-center justify-center p-3 md:p-4 rounded-3xl transition-colors ${
                 isActive
                   ? "bg-accent hover:bg-accent-hover text-black"
                   : "text-rail-icon hover:bg-rail-active"

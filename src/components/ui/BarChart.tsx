@@ -18,7 +18,7 @@ type BarChartProps = {
   label: string;
   selectedIndex?: number;
   onSelect?: (index: number) => void;
-  /** Dotted line budget limit */
+  /** Dashed reference line, e.g. an average or a total to compare with. */
   refLine?: { value: number; label: string };
   height?: number;
   barClassName?: string;

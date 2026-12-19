@@ -1,10 +1,10 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import DateFilter from "@/components/dashboard/DateFilter";
+import { FilterSelect } from "@/components/ui/FilterSelect";
 import {
   daysElapsed,
   getPeriod,
-  periodBudget,
   periodLength,
   todayIn,
   resolvePeriod,
@@ -12,15 +12,16 @@ import {
 import { dailySpending, summarize } from "@/lib/summary";
 import { CYCLE_RULE, TIME_ZONE } from "@/lib/settings";
 import { listTransactions } from "@/lib/data/transactions";
+import { listWallets, listWalletSummaries } from "@/lib/data/wallets";
 import { ExpenseSummaryCard } from "@/components/widgets/ExpenseSummaryCard";
 import { IncomeSummaryCard } from "@/components/widgets/IncomeSummaryCard";
-import { NetFlowCard } from "@/components/widgets/NetFlowCard";
+import {
+  NetFlowCard,
+  type NetFlowDetail,
+} from "@/components/widgets/NetFlowCard";
 import { DailyExpenseTimeline } from "@/components/widgets/DailyExpenseTimeline";
 import { CategoryBreakdownCard } from "@/components/widgets/CategoryBreakdownCard";
 import { ExpenseGroupCard } from "@/components/widgets/ExpenseGroupCard";
-
-// TODO: read from user settings once they exist.
-const MONTHLY_BUDGET = 4_000_000;
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -60,6 +61,24 @@ async function PeriodFilter({ searchParams }: { searchParams: SearchParams }) {
   );
 }
 
+/** "All wallets" or one wallet; writes `?wallet=<id>` into the URL. */
+async function WalletFilter({ searchParams }: { searchParams: SearchParams }) {
+  const params = await searchParams;
+  const wallets = await listWallets();
+  return (
+    <FilterSelect
+      param="wallet"
+      label="Show wallet"
+      allLabel="All wallets"
+      // An unknown id (e.g. a deleted wallet) shows "All wallets".
+      value={wallets.find((w) => w.id === params.wallet)?.id}
+      options={wallets.map((w) => ({ value: w.id, label: w.name }))}
+      // Header control size; full width on phones like the date filter.
+      className="h-12 w-full font-semibold sm:w-auto"
+    />
+  );
+}
+
 async function DashboardWidgets({
   searchParams,
 }: {
@@ -71,26 +90,56 @@ async function DashboardWidgets({
   const today = todayIn(TIME_ZONE);
   const period = resolvePeriod(CYCLE_RULE, params, today);
 
-  const transactions = await listTransactions(period);
+  const wallets = await listWalletSummaries();
+  // The selected wallet, with its current balance; undefined = all wallets
+  // (also for an unknown id, so a stale link falls back to everything).
+  const wallet = wallets.find((w) => w.id === params.wallet);
+  const transactions = await listTransactions(period, {
+    walletId: wallet?.id,
+  });
   const { income, spent, incomeByCategory, expenseByCategory, expenseByGroup } =
     summarize(transactions);
-  const budget = periodBudget(CYCLE_RULE, period, MONTHLY_BUDGET);
-  const daysInCycle = periodLength(period);
-  const elapsed = daysElapsed(period, today);
-  const daysLeft = daysInCycle - elapsed;
   const net = income - spent;
-  // On the last day (or after), whatever is left can be spent today.
-  const safeDailySpend =
-    daysLeft > 0 ? (budget - spent) / daysLeft + 1 : budget - spent;
+
+  // Average over the days that had spending, not every day of the period.
+  const spendingDays = new Set(
+    transactions.filter((t) => t.type === "expense").map((t) => t.date),
+  ).size;
+  const averagePerDay = spendingDays > 0 ? spent / spendingDays : 0;
+
+  // Money in the selected wallet, or in all of them, as of today. Balances
+  // count every transaction up to now, so they don't follow the period.
+  const balance = wallet
+    ? wallet.balance
+    : wallets.reduce((sum, w) => sum + w.balance, 0);
+
+  // Daily budget: the balance (selected wallet, or all of them) spread over
+  // the period's remaining days, today included. Only for the period
+  // containing today; a past or future period has no "remaining days" to plan.
+  const includesToday = period.startDate <= today && today <= period.endDate;
+  const daysLeft = periodLength(period) - daysElapsed(period, today) + 1;
+  const dailyBudget = includesToday
+    ? { amount: balance / daysLeft, days: daysLeft }
+    : undefined;
+
+  const detail: NetFlowDetail = {
+    label: wallet ? "Current balance" : "Total balance",
+    amount: balance,
+    caption: wallet
+      ? `as of today, in ${wallet.name}`
+      : `as of today, across ${wallets.length} ${wallets.length === 1 ? "wallet" : "wallets"}`,
+  };
 
   return (
     <>
       <ExpenseSummaryCard
         className="col-span-12 md:col-span-6 xl:col-span-5"
         spent={spent}
-        budget={budget}
-        daysElapsed={elapsed}
-        daysInCycle={daysInCycle}
+        balance={balance}
+        balanceLabel={wallet ? `${wallet.name} balance` : "total balance"}
+        averagePerDay={averagePerDay}
+        spendingDays={spendingDays}
+        dailyBudget={dailyBudget}
       />
 
       <IncomeSummaryCard
@@ -102,17 +151,15 @@ async function DashboardWidgets({
       <NetFlowCard
         className="col-span-12 xl:col-span-3"
         net={net}
-        safeDailySpend={safeDailySpend}
-        daysLeft={daysLeft}
-        ended={today > period.endDate}
+        detail={detail}
       />
 
       <DailyExpenseTimeline
         className="col-span-12 md:col-span-8"
         points={dailySpending(transactions, period)}
         today={today}
-        avgDaily={elapsed > 0 ? spent / elapsed : 0}
-        budget={budget}
+        avgDaily={averagePerDay}
+        income={income}
       />
 
       <ExpenseGroupCard
@@ -157,13 +204,23 @@ function DashboardView({ searchParams }: { searchParams: SearchParams }) {
             <Today />
           </Suspense>
         </div>
-        <Suspense
-          fallback={
-            <div className="h-12 w-full animate-pulse rounded-full bg-subtle sm:w-93" />
-          }
-        >
-          <PeriodFilter searchParams={searchParams} />
-        </Suspense>
+        {/* Phones: each control on its own full-width row. */}
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          <Suspense
+            fallback={
+              <div className="h-12 w-full animate-pulse rounded-full bg-subtle sm:w-40" />
+            }
+          >
+            <WalletFilter searchParams={searchParams} />
+          </Suspense>
+          <Suspense
+            fallback={
+              <div className="h-12 w-full animate-pulse rounded-full bg-subtle sm:w-93" />
+            }
+          >
+            <PeriodFilter searchParams={searchParams} />
+          </Suspense>
+        </div>
       </header>
 
       <div

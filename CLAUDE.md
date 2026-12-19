@@ -18,11 +18,13 @@ budget by category, monthly cycle with a custom start date.
 
 ## Structure
 
-- `src/app/(app)/`: pages requiring login (dashboard, transactions, reports)
+- `src/app/(app)/`: pages requiring login (dashboard, transactions, wallets, reports); a page's server actions sit next to it in `actions.ts`
 - `src/app/login/`: public pages for login page
 - `src/app/register/`: public pages for register page
 - `src/components/ui/`: basic components (Button, Card, Badge), each type of components should be put on specified folder
 - `src/components/widgets/`: dashboard bento cards, one file per widget
+- `src/components/<feature>/`: components used by one page (`transactions/`, `wallets/`)
+- `src/lib/data/`: the data layer (async functions over the in-memory mock store); only these change when moving to a database
 - `src/lib/`: pure helpers (formatting, cycle calculations, aggregation)
 - `src/types/`: shared types (Transaction, Category, Cycle)
 
@@ -144,7 +146,7 @@ to the bottom), `ml-auto` (push one item right), `mt-2`/`mb-2` between a trigger
 | List                             | day groups `gap-6`; day header → rows and between rows `gap-2`; header `px-4`  |
 | List row                         | `p-4 gap-3`, text block `gap-1`                                                |
 | Form                             | fields `gap-4`; label → control `gap-2`; two fields side by side `grid grid-cols-2 gap-2` |
-| Sidebar                          | `p-3 gap-3`, items `p-4`                                                       |
+| Sidebar                          | `p-3 gap-3`, items `p-4`; phone bottom bar `p-2 gap-1`, items `p-3` (44px)     |
 | Popover with content             | `p-4`                                                                          |
 | Menu / dropdown list             | `p-2`, rows `px-3 py-2` (`pl-1.5 py-1.5` with a leading circle)                |
 | Floating bar                     | `p-2 gap-2`, pinned `inset-x-5 bottom-6 sm:inset-x-8 sm:bottom-7` to the main panel |
@@ -181,8 +183,10 @@ Reuse these before writing new markup.
 | ------------------- | -------------------------------------------------------------------------------------------------------- |
 | Card                | `Card` from `ui/Card.tsx` renders the shell and header: `icon`, `title`, `iconClassName` (the card's `-strong`), optional `action` (right side) and `tileClassName` (dark cards: `bg-rail-line`). Widget passes the surface via `className`, page passes the grid span (default `col-span-12 md:col-span-6 xl:col-span-4`) |
 | Control (button)    | `h-12 rounded-full bg-subtle px-4 text-sm font-semibold hover:bg-subtle-hover transition-colors`       |
-| Text input          | same shape, `text-sm` (not semibold); textarea `rounded-3xl p-4`                                         |
+| Text input          | `INPUT_CLASS` from `ui/Field.tsx`, `text-sm` (not semibold); textarea `rounded-3xl p-4`                 |
+| Form field          | `Field` from `ui/Field.tsx`: label, control, then `error` (danger) or `hint` (muted)                     |
 | Dropdown            | `Select` from `ui/Select.tsx` (`placement="top"` near the screen bottom); never a native `<select>`     |
+| URL filter dropdown | `FilterSelect` from `ui/FilterSelect.tsx` (writes `?param=`, keeps other params); `h-9` in filter rows, `h-12 w-full sm:w-auto` in a page header |
 | Filter chip         | `h-9 rounded-full px-4 text-sm font-semibold`, idle `bg-subtle`, selected `bg-fg text-panel`            |
 | Segmented control   | `SegmentedControl` from `ui/SegmentedControl.tsx`                                                        |
 | Primary button      | `h-12 rounded-full bg-accent px-4 text-sm font-semibold text-black hover:bg-accent-hover` (form submit `px-6`); one per view. `bg-fg text-panel` is for selected states, not buttons |
@@ -193,7 +197,7 @@ Reuse these before writing new markup.
 | Bars                | `ProgressBar` / `StackedBar`: `h-2.5 rounded-full`, white track on tinted cards                          |
 | Popover, menu       | `rounded-3xl bg-panel shadow-xl ring-1 ring-black/5 dark:ring-white/10`                                  |
 | Floating bar        | same surface as a popover, see Spacing                                                                   |
-| Side panel (dialog) | portal to `body`, `bg-black/50` scrim, `rounded-panel bg-panel max-w-xl` with the popover shadow/ring   |
+| Side panel (dialog) | `SidePanel` from `ui/SidePanel.tsx` (portal, scrim, slide in/out, Escape). Content is a function of `{ close, closing }`; call `close()` after saving, `close(then)` to run something after the slide-out. URL state `?new=1` / `?edit=<id>` |
 | Empty state         | `rounded-card bg-subtle p-6 text-center text-sm text-muted`                                              |
 | Loading             | `Suspense` fallback with `animate-pulse bg-subtle`, same size and radius as the final element           |
 

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import DateFilter from "@/components/dashboard/DateFilter";
 import { CategoryIcon } from "@/components/transactions/CategoryIcon";
-import { FilterSelect } from "@/components/transactions/FilterSelect";
+import { FilterSelect } from "@/components/ui/FilterSelect";
 import { QuickAdd } from "@/components/transactions/QuickAdd";
 import { TransactionList } from "@/components/transactions/TransactionList";
 import { TransactionPanel } from "@/components/transactions/TransactionPanel";

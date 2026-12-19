@@ -3,23 +3,22 @@ import { Card } from "@/components/ui/Card";
 import { cn } from "@/lib/cn";
 import { formatRupiah } from "@/lib/formats";
 
+/** The figure under the divider, e.g. the safe daily limit or a balance. */
+export type NetFlowDetail = {
+  label: string;
+  amount: number;
+  /** Explains how `amount` was worked out. */
+  caption: string;
+};
+
 type Props = {
+  /** Income minus expenses in the period (transfers excluded). */
   net: number;
-  /** Budget minus spending, spread over the days left; the whole remainder once the cycle is over. */
-  safeDailySpend: number;
-  daysLeft: number;
-  /** Today is past the end of the cycle. */
-  ended: boolean;
+  detail: NetFlowDetail;
   className: string;
 };
 
-export function NetFlowCard({
-  net,
-  safeDailySpend,
-  daysLeft,
-  ended,
-  className,
-}: Props) {
+export function NetFlowCard({ net, detail, className }: Props) {
   return (
     <Card
       icon={Shuffle}
@@ -40,24 +39,16 @@ export function NetFlowCard({
       <hr className="border-rail-line" />
 
       <div className="flex flex-col gap-1">
-        <span className="text-xs text-rail-muted">
-          {ended ? "Budget left" : "Safe daily limit"}
-        </span>
+        <span className="text-xs text-rail-muted">{detail.label}</span>
         <p
           className={cn(
             "tabular-nums text-xl font-bold",
-            safeDailySpend < 0 && "text-warning",
+            detail.amount < 0 && "text-warning",
           )}
         >
-          {formatRupiah(safeDailySpend)}
+          {formatRupiah(detail.amount)}
         </p>
-        <span className="text-xs text-rail-muted">
-          {ended
-            ? "this cycle has ended"
-            : daysLeft > 0
-              ? `remaining budget ÷ ${daysLeft} ${daysLeft === 1 ? "day" : "days"} left`
-              : "last day of the cycle"}
-        </span>
+        <span className="text-xs text-rail-muted">{detail.caption}</span>
       </div>
     </Card>
   );

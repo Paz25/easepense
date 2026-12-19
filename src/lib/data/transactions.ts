@@ -69,6 +69,24 @@ export async function listTransactions(
     );
 }
 
+/** Every active transaction, any date: the input for wallet balances. */
+export async function listAllTransactions(): Promise<Transaction[]> {
+  return rows().filter((t) => !t.deletedAt);
+}
+
+/**
+ * Whether any transaction uses this wallet, deleted ones included: restoring
+ * a deleted transaction later must not leave it pointing at nothing.
+ */
+export async function isWalletUsed(walletId: string): Promise<boolean> {
+  return rows().some((t) =>
+    (t.type === "transfer"
+      ? [t.fromWalletId, t.toWalletId]
+      : [t.walletId]
+    ).includes(walletId),
+  );
+}
+
 export async function getTransaction(
   id: string,
 ): Promise<Transaction | undefined> {
