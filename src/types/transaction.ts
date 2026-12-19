@@ -1,3 +1,8 @@
+import { ISODate } from "@/types/cycle";
+
+export const TRANSACTION_TYPES = ["income", "expense", "transfer"] as const;
+export type TransactionType = (typeof TRANSACTION_TYPES)[number];
+
 export const EXPENSE_CATEGORIES = [
   "F&B",
   "Snack & Coffee",
@@ -64,11 +69,49 @@ export const EXPENSE_GROUP_OF: Record<ExpenseCategory, ExpenseGroup> = {
 
 type BaseTransaction = {
   id: string;
-  date: string;
+  date: ISODate;
+  time: string;
+  name: string;
   amount: number;
-  description: string;
+  note?: string;
+  imageUrl?: string;
+  /** When it was saved (ISO-8601 UTC); breaks ties between equal date + time. */
+  createdAt: string;
+  /** When it was deleted (ISO-8601 UTC). Deleted rows are kept but hidden. */
+  deletedAt?: string;
+};
+
+export type IncomeTransaction = BaseTransaction & {
+  type: "income";
+  walletId: string;
+  category: IncomeCategory;
+};
+
+export type ExpenseTransaction = BaseTransaction & {
+  type: "expense";
+  walletId: string;
+  category: ExpenseCategory;
+};
+
+/** Money moved between two of the user's own wallets: neither income nor spending. */
+export type TransferTransaction = BaseTransaction & {
+  type: "transfer";
+  fromWalletId: string;
+  toWalletId: string;
 };
 
 export type Transaction =
-  | (BaseTransaction & { type: "CR"; category: IncomeCategory })
-  | (BaseTransaction & { type: "DB"; category: ExpenseCategory });
+  | IncomeTransaction
+  | ExpenseTransaction
+  | TransferTransaction;
+
+/** Fields the data layer sets itself; the user never provides them. */
+type SystemField = "id" | "createdAt" | "deletedAt";
+
+/**
+ * A transaction without its system fields: what create and update receive
+ * from the form. `T extends unknown` applies Omit to each member of the union
+ * separately, so income/expense/transfer stay distinct.
+ */
+type WithoutSystemFields<T> = T extends unknown ? Omit<T, SystemField> : never;
+export type TransactionInput = WithoutSystemFields<Transaction>;

@@ -94,7 +94,7 @@ export function DailyExpenseTimeline({
         <div className="flex items-center gap-3">
           <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-panel">
             <ChartColumn
-              className="text-rail"
+              className="text-ink"
               size={18}
             />
           </div>

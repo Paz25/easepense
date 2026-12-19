@@ -35,7 +35,8 @@
 
   /* Sidebar */
   --color-rail: #16181d;
-  --color-accent: #acc8a2;
+  --color-accent: #22abbe;
+  --color-accent-hover: #51d0e0;
   --color-rail-icon: #a3a9b6;
   --color-rail-line: #2e323b;
   --color-rail-muted: #b3b9c6;
@@ -67,12 +68,65 @@
   --color-positive: #86efac;
   --color-warning: #fdba74;
 
+  /* Category icons: -subtle = circle fill, -strong = icon (≥ 3:1 on its fill).
+     Identity only, no meaning; used by CategoryIcon. */
+  --color-cat-red-subtle: #fde4e4;
+  --color-cat-red-strong: #c62828;
+  --color-cat-amber-subtle: #fdf0d5;
+  --color-cat-amber-strong: #9a5800;
+  --color-cat-green-subtle: #dff3e4;
+  --color-cat-green-strong: #1e7a3c;
+  --color-cat-teal-subtle: #d9f1f2;
+  --color-cat-teal-strong: #0e6f76;
+  --color-cat-blue-subtle: #e0eafc;
+  --color-cat-blue-strong: #2b59c3;
+  --color-cat-violet-subtle: #ebe5fc;
+  --color-cat-violet-strong: #5b3fc4;
+  --color-cat-pink-subtle: #fce4f0;
+  --color-cat-pink-strong: #b8296f;
+  --color-cat-brown-subtle: #f1e6dc;
+  --color-cat-brown-strong: #855530;
+  --color-cat-gray-subtle: #e4e8ef;
+  --color-cat-gray-strong: #4b5260;
+
   /* Panel */
   --radius-card: 28px;
   --radius-panel: 32px;
 
   /* Text */
   --text-title: 30px;
+
+  /* Motion */
+  --animate-fade-in: fade-in 200ms ease-out;
+  --animate-slide-in-right: slide-in-right 300ms ease-out;
+  /* `forwards` holds the last frame, so nothing flashes back before unmount. */
+  --animate-fade-out: fade-out 250ms ease-in forwards;
+  --animate-slide-out-right: slide-out-right 250ms ease-in forwards;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  /* Starts fully off-screen: its own width plus the up-to-2rem page gutter. */
+  @keyframes slide-in-right {
+    from {
+      transform: translateX(calc(100% + 2rem));
+    }
+  }
+
+  @keyframes slide-out-right {
+    to {
+      transform: translateX(calc(100% + 2rem));
+    }
+  }
 }
 
 body {
@@ -107,6 +161,25 @@ body {
   --color-lilac-strong: #c4b3ff;
   --color-butter-subtle: #2e2a1a;
   --color-butter-strong: #f0d27a;
+
+  --color-cat-red-subtle: #3a1f22;
+  --color-cat-red-strong: #ff9e9e;
+  --color-cat-amber-subtle: #362a17;
+  --color-cat-amber-strong: #ffc46b;
+  --color-cat-green-subtle: #1b2e21;
+  --color-cat-green-strong: #8fdca6;
+  --color-cat-teal-subtle: #183032;
+  --color-cat-teal-strong: #7fd8de;
+  --color-cat-blue-subtle: #1c2638;
+  --color-cat-blue-strong: #a9c4ff;
+  --color-cat-violet-subtle: #262238;
+  --color-cat-violet-strong: #c4b3ff;
+  --color-cat-pink-subtle: #361d2a;
+  --color-cat-pink-strong: #ff9cc9;
+  --color-cat-brown-subtle: #2f251d;
+  --color-cat-brown-strong: #e0b58f;
+  --color-cat-gray-subtle: #2a2f38;
+  --color-cat-gray-strong: #b3b9c6;
 }
 
 /* Fades scrolled content into the panel at its top and bottom padding. */

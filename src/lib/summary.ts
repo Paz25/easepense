@@ -23,13 +23,13 @@ export function summarize(transactions: Transaction[]) {
   };
 
   for (const t of transactions) {
-    if (t.type === "CR") {
+    if (t.type === "income") {
       income += t.amount;
       incomeTotals.set(
         t.category,
         (incomeTotals.get(t.category) ?? 0) + t.amount,
       );
-    } else {
+    } else if (t.type === "expense") {
       spent += t.amount;
 
       expenseTotals.set(
@@ -63,7 +63,7 @@ export function dailySpending(
 ): DailyPoint[] {
   const byDate = new Map<string, number>();
   for (const t of transactions) {
-    if (t.type === "DB") {
+    if (t.type === "expense") {
       byDate.set(t.date, (byDate.get(t.date) ?? 0) + t.amount);
     }
   }

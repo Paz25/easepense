@@ -13,14 +13,14 @@ export function ThemeToggle() {
       type="button"
       onClick={toggle}
       aria-label="Toggle dark mode"
-      className="flex items-center justify-center size-12 rounded-full bg-subtle hover:bg-subtle-hover transition-colors cursor-pointer"
+      className="flex items-center justify-center p-4 rounded-3xl text-rail-icon hover:bg-rail-active transition-colors cursor-pointer"
     >
       <Sun
-        size={18}
+        size={20}
         className="dark:hidden"
       />
       <Moon
-        size={18}
+        size={20}
         className="hidden dark:block"
       />
     </button>

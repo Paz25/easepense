@@ -31,7 +31,7 @@ export function ExpenseGroupCard({ spent, expenseByGroup, className }: Props) {
       <div className="flex items-center gap-3">
         <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-panel">
           <ChartPie
-            className="text-rail"
+            className="text-ink"
             size={18}
           />
         </div>

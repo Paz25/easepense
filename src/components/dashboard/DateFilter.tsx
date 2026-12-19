@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Calendar, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/cn";
 import {
@@ -21,6 +21,7 @@ type Props = { rule: CycleRule; period: Period; current: Period };
 export default function DateFilter({ rule, period, current }: Props) {
   const router = useRouter();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
 
   const [open, setOpen] = useState(false);
   const [month, setMonth] = useState<YearMonth>(() =>
@@ -58,8 +59,12 @@ export default function DateFilter({ rule, period, current }: Props) {
     setOpen((o) => !o);
   }
 
+  /** Changes the period in the URL, keeping its other params (e.g. `?type=`). */
   function apply(next: Period) {
-    router.push(`${pathname}?from=${next.startDate}&to=${next.endDate}`);
+    const query = new URLSearchParams(searchParams);
+    query.set("from", next.startDate);
+    query.set("to", next.endDate);
+    router.push(`${pathname}?${query}`);
   }
 
   function stepPeriod(direction: -1 | 1) {
