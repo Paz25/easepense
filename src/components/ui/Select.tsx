@@ -156,7 +156,7 @@ export function Select({
         // Stops the browser "clicking" the button when Space is released.
         onKeyUp={(e) => e.key === " " && e.preventDefault()}
         className={cn(
-          "flex h-full w-full cursor-pointer items-center gap-2 rounded-full bg-subtle pr-4 text-sm outline-none transition-colors hover:bg-subtle-hover focus-visible:ring-2 focus-visible:ring-fg/20",
+          "flex h-full w-full cursor-pointer items-center gap-2 rounded-full bg-subtle pr-4 text-sm transition-colors hover:bg-subtle-hover focus-ring",
           // An icon circle sits closer to the rounded edge than text does.
           current?.icon ? "pl-2" : "pl-4",
         )}

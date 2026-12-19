@@ -43,10 +43,10 @@ export function TransactionList({ transactions, wallets, editHref }: Props) {
             key={date}
             className="flex flex-col gap-2"
           >
-            <header className="flex items-center justify-between px-4 mb-1 text-xs font-semibold text-muted">
-              <h2 className="text-[14px]">{formatDateWithWeekday(date)}</h2>
+            <header className="flex items-center justify-between px-4 text-sm font-semibold text-muted">
+              <h2>{formatDateWithWeekday(date)}</h2>
               {spent > 0 && (
-                <span className="text-[14px] tabular-nums">
+                <span className="tabular-nums">
                   {formatRupiah(-spent)}
                 </span>
               )}
@@ -58,7 +58,7 @@ export function TransactionList({ transactions, wallets, editHref }: Props) {
                   <Link
                     href={editHref(t.id)}
                     scroll={false}
-                    className="flex items-center gap-3 rounded-3xl p-4 transition-colors bg-subtle"
+                    className="focus-ring flex items-center gap-3 rounded-3xl bg-subtle p-4 transition-colors hover:bg-subtle-hover"
                   >
                     <CategoryIcon
                       category={t.type === "transfer" ? undefined : t.category}

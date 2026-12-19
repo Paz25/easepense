@@ -68,6 +68,11 @@
   --color-positive: #86efac;
   --color-warning: #fdba74;
 
+  /* Errors and destructive actions (never a money direction; that's orange/blue).
+     -subtle = hover fill behind a destructive button, -strong = text. */
+  --color-danger-subtle: #fde4e4;
+  --color-danger-strong: #c62828;
+
   /* Category icons: -subtle = circle fill, -strong = icon (≥ 3:1 on its fill).
      Identity only, no meaning; used by CategoryIcon. */
   --color-cat-red-subtle: #fde4e4;
@@ -95,6 +100,12 @@
 
   /* Text */
   --text-title: 30px;
+  /* Big money figure on a summary card. */
+  --text-hero: 36px;
+  --text-hero--line-height: 1.05;
+  --text-hero--letter-spacing: -0.03em;
+  /* Body copy inside cards. */
+  --text-body: 13px;
 
   /* Motion */
   --animate-fade-in: fade-in 200ms ease-out;
@@ -180,6 +191,30 @@ body {
   --color-cat-brown-strong: #e0b58f;
   --color-cat-gray-subtle: #2a2f38;
   --color-cat-gray-strong: #b3b9c6;
+
+  --color-danger-subtle: #3a1f22;
+  --color-danger-strong: #ff9e9e;
+}
+
+/* Keyboard focus for every interactive element. An outline (not a ring)
+   follows the element's radius and isn't hidden by its own background. */
+@utility focus-ring {
+  outline: none;
+
+  &:focus-visible {
+    outline: 2px solid color-mix(in oklab, var(--color-fg) 50%, transparent);
+    outline-offset: 2px;
+  }
+}
+
+/* Same, for elements on dark surfaces (sidebar, rail card). */
+@utility focus-ring-rail {
+  outline: none;
+
+  &:focus-visible {
+    outline: 2px solid color-mix(in oklab, white 60%, transparent);
+    outline-offset: 2px;
+  }
 }
 
 /* Fades scrolled content into the panel at its top and bottom padding. */

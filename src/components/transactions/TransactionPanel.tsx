@@ -42,7 +42,7 @@ type Closing = "navigate" | "delete";
 const subscribeNever = () => () => {};
 
 const CONTROL =
-  "h-12 w-full rounded-full bg-subtle px-4 text-sm outline-none transition-colors hover:bg-subtle-hover focus-visible:ring-2 focus-visible:ring-fg/20";
+  "h-12 w-full rounded-full bg-subtle px-4 text-sm transition-colors hover:bg-subtle-hover focus-ring";
 
 type Props = {
   /** The transaction being edited; leave out to create a new one. */
@@ -169,7 +169,7 @@ export function TransactionPanel({
             type="button"
             onClick={() => setClosing("navigate")}
             aria-label="Close"
-            className="flex size-9 items-center justify-center rounded-full transition-colors hover:bg-subtle cursor-pointer"
+            className="focus-ring flex size-9 items-center justify-center rounded-full transition-colors hover:bg-subtle cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -328,7 +328,7 @@ export function TransactionPanel({
               rows={3}
               maxLength={500}
               defaultValue={t?.note}
-              className="w-full resize-none rounded-3xl bg-subtle p-4 text-sm outline-none transition-colors hover:bg-subtle-hover focus-visible:ring-2 focus-visible:ring-fg/20"
+              className="w-full resize-none rounded-3xl bg-subtle p-4 text-sm transition-colors hover:bg-subtle-hover focus-ring"
             />
           </Field>
 
@@ -336,7 +336,7 @@ export function TransactionPanel({
           <button
             type="button"
             aria-disabled="true"
-            className="flex items-center gap-3 rounded-3xl bg-subtle p-4 text-left cursor-not-allowed"
+            className="focus-ring flex items-center gap-3 rounded-3xl bg-subtle p-4 text-left cursor-not-allowed"
           >
             <span className="flex size-9 items-center justify-center rounded-xl bg-panel">
               <ImagePlus size={18} />
@@ -350,7 +350,7 @@ export function TransactionPanel({
           {errors.form && (
             <p
               role="alert"
-              className="text-xs text-orange-strong"
+              className="text-xs text-danger-strong"
             >
               {errors.form}
             </p>
@@ -362,7 +362,7 @@ export function TransactionPanel({
                 type="button"
                 onClick={onDelete}
                 disabled={saving || closing !== null}
-                className="h-12 rounded-full px-4 text-sm font-semibold text-orange-strong transition-colors hover:bg-orange-subtle disabled:opacity-50 cursor-pointer"
+                className="focus-ring h-12 rounded-full px-4 text-sm font-semibold text-danger-strong transition-colors hover:bg-danger-subtle disabled:opacity-50 cursor-pointer"
               >
                 {confirmDelete ? "Tap again to delete" : "Delete"}
               </button>
@@ -370,7 +370,7 @@ export function TransactionPanel({
             <button
               type="submit"
               disabled={saving || closing !== null}
-              className="ml-auto h-12 rounded-full bg-fg px-6 text-sm font-semibold text-panel transition-opacity disabled:opacity-50 cursor-pointer"
+              className="focus-ring ml-auto h-12 rounded-full bg-accent px-6 text-sm font-semibold text-black transition-colors hover:bg-accent-hover disabled:opacity-50 disabled:hover:bg-accent cursor-pointer"
             >
               {saving ? "Saving…" : "Save"}
             </button>
@@ -395,7 +395,7 @@ function Field({
     <label className="flex flex-col gap-2">
       <span className="text-sm font-semibold">{label}</span>
       {children}
-      {error && <span className="text-xs text-orange-strong">{error}</span>}
+      {error && <span className="text-xs text-danger-strong">{error}</span>}
     </label>
   );
 }

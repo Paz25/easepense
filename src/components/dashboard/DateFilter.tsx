@@ -95,31 +95,31 @@ export default function DateFilter({ rule, period, current }: Props) {
   const hasBand = shown.endDate !== null && shown.startDate !== shown.endDate;
 
   return (
-    <div className="flex items-center gap-2">
+    // Phones: one full-width row, the range button takes what the arrows leave.
+    // `relative` is on the row so the calendar can span it on phones.
+    <div
+      ref={rootRef}
+      className="relative flex w-full items-center gap-2 sm:w-auto"
+    >
       <button
         type="button"
         aria-label="Previous period"
         onClick={() => stepPeriod(-1)}
-        className="flex items-center justify-center size-12 rounded-full bg-subtle hover:bg-subtle-hover transition-colors cursor-pointer"
+        className="focus-ring flex items-center justify-center size-12 shrink-0 rounded-full bg-subtle hover:bg-subtle-hover transition-colors cursor-pointer"
       >
         <ChevronLeft size={18} />
       </button>
 
-      <div
-        ref={rootRef}
-        className="relative"
-      >
+      <div className="min-w-0 flex-1 sm:flex-none">
         <button
           type="button"
           onClick={toggle}
           aria-expanded={open}
           aria-haspopup="dialog"
-          className="flex items-center gap-2 w-65 h-12 px-4 rounded-full bg-subtle hover:bg-subtle-hover transition-colors cursor-pointer"
+          className="focus-ring flex items-center gap-2 w-full sm:w-65 h-12 px-4 rounded-full bg-subtle hover:bg-subtle-hover transition-colors cursor-pointer"
         >
-          <Calendar
-            size={18}
-            className="shrink-0"
-          />
+          {/* Hidden on phones: the range text needs the room. */}
+          <Calendar size={18} className="hidden shrink-0 sm:block" />
           <span className="flex-1 text-sm font-semibold text-left truncate">
             {formatRange(period)}
           </span>
@@ -137,8 +137,9 @@ export default function DateFilter({ rule, period, current }: Props) {
           aria-label="Date filter"
           inert={!open}
           className={cn(
-            "absolute right-0 top-full z-20 mt-2 w-80 rounded-3xl bg-panel p-4 shadow-xl ring-1 ring-black/5 dark:ring-white/10",
-            "origin-top-right transition duration-200 ease-out",
+            // Phones: as wide as the row; from `sm`: 320px, right-aligned.
+            "absolute inset-x-0 top-full z-20 mt-2 rounded-3xl bg-panel p-4 shadow-xl ring-1 ring-black/5 sm:left-auto sm:w-80 dark:ring-white/10",
+            "origin-top transition duration-200 ease-out sm:origin-top-right",
             open
               ? "opacity-100 scale-100"
               : "pointer-events-none opacity-0 scale-95",
@@ -149,7 +150,7 @@ export default function DateFilter({ rule, period, current }: Props) {
               type="button"
               aria-label="Previous month"
               onClick={() => setMonth(shiftMonth(month, -1))}
-              className="flex items-center justify-center size-9 rounded-full hover:bg-subtle transition-colors"
+              className="focus-ring flex items-center justify-center size-9 rounded-full hover:bg-subtle transition-colors"
             >
               <ChevronLeft size={18} />
             </button>
@@ -159,7 +160,7 @@ export default function DateFilter({ rule, period, current }: Props) {
               aria-label="Next month"
               onClick={() => setMonth(shiftMonth(month, 1))}
               disabled={atLatestMonth}
-              className="flex items-center justify-center size-9 rounded-full hover:bg-subtle transition-colors disabled:opacity-30 disabled:hover:bg-transparent"
+              className="focus-ring flex items-center justify-center size-9 rounded-full hover:bg-subtle transition-colors disabled:opacity-30 disabled:hover:bg-transparent"
             >
               <ChevronRight size={18} />
             </button>
@@ -206,10 +207,8 @@ export default function DateFilter({ rule, period, current }: Props) {
                     onPointerEnter={() => setHovered(day)}
                     aria-pressed={isStart || isEnd}
                     className={cn(
-                      "size-9 rounded-full text-sm transition-colors duration-150",
-                      isStart || isEnd
-                        ? "bg-fg text-panel"
-                        : "hover:bg-accent/15",
+                      "focus-ring size-9 rounded-full text-sm transition-colors duration-150",
+                      isStart || isEnd ? "bg-fg text-panel" : "hover:bg-subtle",
                     )}
                   >
                     {Number(day.slice(8))}
@@ -230,7 +229,7 @@ export default function DateFilter({ rule, period, current }: Props) {
         aria-label="Next period"
         onClick={() => stepPeriod(1)}
         disabled={atLatestPeriod}
-        className="flex items-center justify-center size-12 rounded-full bg-subtle hover:bg-subtle-hover transition-colors cursor-pointer disabled:opacity-30 disabled:hover:bg-subtle disabled:cursor-default"
+        className="focus-ring flex items-center justify-center size-12 shrink-0 rounded-full bg-subtle hover:bg-subtle-hover transition-colors cursor-pointer disabled:opacity-30 disabled:hover:bg-subtle disabled:cursor-default"
       >
         <ChevronRight size={18} />
       </button>

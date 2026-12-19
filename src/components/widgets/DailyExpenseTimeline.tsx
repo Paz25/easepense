@@ -89,27 +89,22 @@ export function DailyExpenseTimeline({
     (activePoint.date === today ? " (today)" : "");
 
   return (
-    <Card className={cn("bg-surface", className)}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-panel">
-            <ChartColumn
-              className="text-ink"
-              size={18}
-            />
-          </div>
-          <h2 className="font-bold">Daily expenses</h2>
-        </div>
+    <Card
+      icon={ChartColumn}
+      title="Daily expenses"
+      className={cn("bg-surface", className)}
+      iconClassName="text-ink"
+      action={
         <SegmentedControl
           label="Chart mode"
           options={MODE_OPTIONS}
           value={mode}
           onChange={setMode}
         />
-      </div>
-
+      }
+    >
       <p
-        className="text-[13px] text-ink"
+        className="text-body text-ink"
         aria-live="polite"
       >
         {readout} ·{" "}

@@ -29,7 +29,7 @@ export function TypeFilter({ active, href }: Props) {
             scroll={false}
             aria-current={isActive ? "page" : undefined}
             className={cn(
-              "flex h-9 items-center rounded-full px-4 text-sm font-semibold transition-colors",
+              "focus-ring flex h-9 items-center rounded-full px-4 text-sm font-semibold transition-colors",
               isActive ? "bg-fg text-panel" : "bg-subtle hover:bg-subtle-hover",
             )}
           >

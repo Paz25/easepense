@@ -49,10 +49,10 @@ export default function TransactionsPage({
     <div className="flex flex-col gap-6 pb-32 sm:pb-24">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-title font-extrabold">Transactions</h1>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <Suspense
             fallback={
-              <div className="h-12 w-90 animate-pulse rounded-full bg-subtle" />
+              <div className="h-12 w-full animate-pulse rounded-full bg-subtle sm:w-93" />
             }
           >
             <HeaderControls searchParams={searchParams} />

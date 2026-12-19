@@ -159,7 +159,7 @@ function DashboardView({ searchParams }: { searchParams: SearchParams }) {
         </div>
         <Suspense
           fallback={
-            <div className="w-65 h-12 animate-pulse rounded-full bg-subtle" />
+            <div className="h-12 w-full animate-pulse rounded-full bg-subtle sm:w-93" />
           }
         >
           <PeriodFilter searchParams={searchParams} />

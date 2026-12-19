@@ -27,19 +27,14 @@ export function ExpenseGroupCard({ spent, expenseByGroup, className }: Props) {
   );
 
   return (
-    <Card className={cn("bg-surface ", className)}>
-      <div className="flex items-center gap-3">
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-panel">
-          <ChartPie
-            className="text-ink"
-            size={18}
-          />
-        </div>
-        <h2 className="font-bold">Spending mix</h2>
-      </div>
-
+    <Card
+      icon={ChartPie}
+      title="Spending mix"
+      className={cn("bg-surface", className)}
+      iconClassName="text-ink"
+    >
       {spent === 0 ? (
-        <p className="text-[13px] text-ink">No expenses in this period.</p>
+        <p className="text-body text-ink">No expenses in this period.</p>
       ) : (
         <div className="mt-auto flex flex-col items-center justify-center gap-6">
           <DonutChart
@@ -60,7 +55,7 @@ export function ExpenseGroupCard({ spent, expenseByGroup, className }: Props) {
             {expenseByGroup.map((g) => (
               <li
                 key={g.group}
-                className="flex flex-row md:flex-col lg:flex-row items-center justify-between gap-3 text-[13px]"
+                className="flex flex-row md:flex-col lg:flex-row items-center justify-between gap-3 text-body"
               >
                 <span className="flex items-center gap-2 text-ink">
                   <span
