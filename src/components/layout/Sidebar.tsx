@@ -8,7 +8,7 @@ export default function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="shrink-0 flex md:flex-col items-center gap-3 order-last md:order-first overflow-auto p-3 bg-rail rounded-panel">
+    <aside className="shrink-0 flex md:flex-col items-center gap-3 overflow-auto p-3 bg-rail rounded-panel">
       <nav className="flex md:flex-col items-center gap-3">
         {navItems.map((item) => {
           const isActive =
