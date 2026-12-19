@@ -6,32 +6,96 @@ import type {
   TransactionInput,
   TransactionType,
 } from "@/types/transaction";
-import { MOCK_TRANSACTIONS } from "@/lib/mock/transaction";
-
-// In-memory store seeded from mock data. It lives on globalThis so dev hot
-// reload doesn't wipe it; restarting the server does. To move to a real
-// database, rewrite these function bodies. Their signatures stay the same.
-const store = globalThis as typeof globalThis & {
-  __transactions?: Transaction[];
-};
-
-function rows(): Transaction[] {
-  return (store.__transactions ??= [...MOCK_TRANSACTIONS]);
-}
+import { createClient, isUuid } from "@/lib/supabase";
 
 /** Optional narrowing for `listTransactions`; a missing field means "any". */
 export type TransactionFilter = {
   type?: TransactionType;
   /** Matches income/expense on that wallet, and transfers from or to it. */
   walletId?: string;
-  /** Transfers have no category, so they never match one. */
+  /** Transfers have no category (null), so they never match one. */
   category?: ExpenseCategory | IncomeCategory;
 };
 
-/** The row with this id, unless it doesn't exist or was deleted. */
-function findActive(id: string): Transaction | undefined {
-  return rows().find((t) => t.id === id && !t.deletedAt);
+/** A `transactions` row as Supabase returns it. */
+type Row = {
+  id: string;
+  type: TransactionType;
+  date: string;
+  time: string;
+  name: string;
+  amount: number;
+  note: string | null;
+  image_url: string | null;
+  wallet_id: string | null;
+  category: string | null;
+  from_wallet_id: string | null;
+  to_wallet_id: string | null;
+  created_at: string;
+  deleted_at: string | null;
+};
+
+/** Database row → app type. The table's check constraint guarantees the `!`s. */
+function toTransaction(r: Row): Transaction {
+  const base = {
+    id: r.id,
+    date: r.date,
+    time: r.time.slice(0, 5), // Postgres returns "09:00:00"; the app uses "09:00"
+    name: r.name,
+    amount: r.amount,
+    note: r.note ?? undefined,
+    imageUrl: r.image_url ?? undefined,
+    createdAt: r.created_at,
+    deletedAt: r.deleted_at ?? undefined,
+  };
+  if (r.type === "transfer") {
+    return {
+      ...base,
+      type: "transfer",
+      fromWalletId: r.from_wallet_id!,
+      toWalletId: r.to_wallet_id!,
+    };
+  }
+  if (r.type === "income") {
+    return {
+      ...base,
+      type: "income",
+      walletId: r.wallet_id!,
+      category: r.category as IncomeCategory,
+    };
+  }
+  return {
+    ...base,
+    type: "expense",
+    walletId: r.wallet_id!,
+    category: r.category as ExpenseCategory,
+  };
 }
+
+/**
+ * App input → database columns. Every column is set, null when unused, so an
+ * update that changes the type clears the old type's fields.
+ */
+function toRow(input: TransactionInput) {
+  const transfer = input.type === "transfer";
+  return {
+    type: input.type,
+    date: input.date,
+    time: input.time,
+    name: input.name,
+    amount: input.amount,
+    note: input.note ?? null,
+    image_url: input.imageUrl ?? null,
+    wallet_id: transfer ? null : input.walletId,
+    category: transfer ? null : input.category,
+    from_wallet_id: transfer ? input.fromWalletId : null,
+    to_wallet_id: transfer ? input.toWalletId : null,
+  };
+}
+
+/** PostgREST filter: the wallet is the transaction's wallet or either end of a transfer. */
+const usesWallet = (id: string) =>
+  `wallet_id.eq.${id},from_wallet_id.eq.${id},to_wallet_id.eq.${id}`;
 
 /**
  * Transactions dated inside the period that match `filter`, newest first.
@@ -42,36 +106,25 @@ export async function listTransactions(
   period: Period,
   filter: TransactionFilter = {},
 ): Promise<Transaction[]> {
-  return rows()
-    .filter((t) => {
-      if (t.deletedAt) return false;
-      if (t.date < period.startDate || t.date > period.endDate) return false;
-      if (filter.type && t.type !== filter.type) return false;
-      if (filter.walletId) {
-        const walletIds =
-          t.type === "transfer" ? [t.fromWalletId, t.toWalletId] : [t.walletId];
-        if (!walletIds.includes(filter.walletId)) return false;
-      }
-      if (
-        filter.category &&
-        (t.type === "transfer" || t.category !== filter.category)
-      ) {
-        return false;
-      }
-      return true;
-    })
-    .sort(
-      (a, b) =>
-        b.date.localeCompare(a.date) ||
-        b.time.localeCompare(a.time) ||
-        b.createdAt.localeCompare(a.createdAt) ||
-        b.id.localeCompare(a.id),
-    );
-}
+  if (filter.walletId && !isUuid(filter.walletId)) return [];
+  const supabase = await createClient();
+  let query = supabase
+    .from("transactions")
+    .select("*")
+    .is("deleted_at", null)
+    .gte("date", period.startDate)
+    .lte("date", period.endDate);
+  if (filter.type) query = query.eq("type", filter.type);
+  if (filter.walletId) query = query.or(usesWallet(filter.walletId));
+  if (filter.category) query = query.eq("category", filter.category);
 
-/** Every active transaction, any date: the input for wallet balances. */
-export async function listAllTransactions(): Promise<Transaction[]> {
-  return rows().filter((t) => !t.deletedAt);
+  const { data, error } = await query
+    .order("date", { ascending: false })
+    .order("time", { ascending: false })
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: false });
+  if (error) throw error;
+  return (data as Row[]).map(toTransaction);
 }
 
 /**
@@ -79,55 +132,73 @@ export async function listAllTransactions(): Promise<Transaction[]> {
  * a deleted transaction later must not leave it pointing at nothing.
  */
 export async function isWalletUsed(walletId: string): Promise<boolean> {
-  return rows().some((t) =>
-    (t.type === "transfer"
-      ? [t.fromWalletId, t.toWalletId]
-      : [t.walletId]
-    ).includes(walletId),
-  );
+  if (!isUuid(walletId)) return false;
+  const supabase = await createClient();
+  const { count, error } = await supabase
+    .from("transactions")
+    .select("id", { count: "exact", head: true })
+    .or(usesWallet(walletId));
+  if (error) throw error;
+  return (count ?? 0) > 0;
 }
 
 export async function getTransaction(
   id: string,
 ): Promise<Transaction | undefined> {
-  return findActive(id);
+  if (!isUuid(id)) return undefined;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("transactions")
+    .select("*")
+    .eq("id", id)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? toTransaction(data as Row) : undefined;
 }
 
 export async function createTransaction(
   input: TransactionInput,
 ): Promise<Transaction> {
-  const transaction: Transaction = {
-    ...input,
-    id: crypto.randomUUID(),
-    createdAt: new Date().toISOString(),
-  };
-  store.__transactions = [...rows(), transaction];
-  return transaction;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("transactions")
+    .insert(toRow(input))
+    .select()
+    .single();
+  if (error) throw error;
+  return toTransaction(data as Row);
 }
 
 /**
  * Replaces the user's fields, so changing its type drops the old ones. Keeps
- * `createdAt`: an edit doesn't move the row among same-time transactions.
+ * `created_at`: an edit doesn't move the row among same-time transactions.
  */
 export async function updateTransaction(
   id: string,
   input: TransactionInput,
 ): Promise<Transaction | undefined> {
-  const existing = findActive(id);
-  if (!existing) return undefined;
-  const transaction: Transaction = {
-    ...input,
-    id,
-    createdAt: existing.createdAt,
-  };
-  store.__transactions = rows().map((t) => (t.id === id ? transaction : t));
-  return transaction;
+  if (!isUuid(id)) return undefined;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("transactions")
+    .update(toRow(input))
+    .eq("id", id)
+    .is("deleted_at", null)
+    .select()
+    .maybeSingle();
+  if (error) throw error;
+  return data ? toTransaction(data as Row) : undefined;
 }
 
-/** Soft delete: stamps `deletedAt` and keeps the row, hidden from reads. */
+/** Soft delete: stamps `deleted_at` and keeps the row, hidden from reads. */
 export async function deleteTransaction(id: string): Promise<void> {
-  const deletedAt = new Date().toISOString();
-  store.__transactions = rows().map((t) =>
-    t.id === id && !t.deletedAt ? { ...t, deletedAt } : t,
-  );
+  if (!isUuid(id)) return;
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("transactions")
+    .update({ deleted_at: new Date().toISOString() })
+    .eq("id", id)
+    .is("deleted_at", null);
+  if (error) throw error;
 }

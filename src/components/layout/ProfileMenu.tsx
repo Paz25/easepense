@@ -1,19 +1,21 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { use, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Moon, Settings } from "lucide-react";
+import { LogOut, Moon, Settings } from "lucide-react";
 import { cn } from "@/lib/cn";
-
-// TODO: take these from the logged-in user once auth exists.
-const USER = { name: "Pasha", initial: "P" };
+import { signOut } from "@/app/(auth)/login/actions";
+import type { CurrentUser } from "@/types/user";
 
 /**
  * The avatar button at the end of the sidebar and its menu: who is signed in,
- * the dark mode switch, and Settings. The menu is positioned against the
- * sidebar (`relative` there): to its right on desktop, above it on phones.
+ * the dark mode switch, Settings and Sign out. The menu is positioned against
+ * the sidebar (`relative` there): to its right on desktop, below it on phones.
  */
-export function ProfileMenu() {
+export function ProfileMenu({ user }: { user: Promise<CurrentUser> }) {
+  // Suspends until the layout's session lookup resolves (Suspense in Sidebar).
+  const { name, email } = use(user);
+  const initial = name.charAt(0).toUpperCase();
   const [open, setOpen] = useState(false);
   // Read from <html> when the menu opens; the theme script in the root
   // layout sets the class before the page renders.
@@ -52,7 +54,7 @@ export function ProfileMenu() {
       <button
         type="button"
         onClick={toggleOpen}
-        aria-label={`Profile: ${USER.name}`}
+        aria-label={`Profile: ${name}`}
         aria-haspopup="dialog"
         aria-expanded={open}
         className={cn(
@@ -64,7 +66,7 @@ export function ProfileMenu() {
           aria-hidden="true"
           className="flex size-9 items-center justify-center rounded-full bg-white text-sm font-semibold text-black"
         >
-          {USER.initial}
+          {initial}
         </span>
       </button>
 
@@ -74,9 +76,9 @@ export function ProfileMenu() {
         inert={!open}
         className={cn(
           "absolute z-20 flex w-64 flex-col gap-1 rounded-3xl bg-panel p-2 text-fg shadow-xl ring-1 ring-black/5 dark:ring-white/10",
-          // Phones: above the bottom bar, right-aligned with the avatar.
+          // Phones: below the top bar, right-aligned with the avatar.
           // Desktop: right of the sidebar, bottom-aligned with the avatar.
-          "right-0 bottom-full mb-2 origin-bottom-right md:right-auto md:bottom-0 md:left-full md:mb-0 md:ml-2 md:origin-bottom-left",
+          "right-0 top-full mt-2 origin-top-right md:top-auto md:right-auto md:bottom-0 md:left-full md:mt-0 md:ml-2 md:origin-bottom-left",
           "transition duration-200 ease-out",
           open
             ? "scale-100 opacity-100"
@@ -88,9 +90,13 @@ export function ProfileMenu() {
             aria-hidden="true"
             className="flex size-10 shrink-0 items-center justify-center rounded-full bg-fg text-sm font-semibold text-panel"
           >
-            {USER.initial}
+            {initial}
           </span>
-          <span className="truncate font-semibold">{USER.name}</span>
+          {/* Text block like a list row: name, then the email as secondary text. */}
+          <span className="flex min-w-0 flex-col gap-1">
+            <span className="truncate font-semibold">{name}</span>
+            <span className="truncate text-xs text-muted">{email}</span>
+          </span>
         </div>
 
         <button
@@ -127,6 +133,17 @@ export function ProfileMenu() {
           <Settings size={18} />
           Settings
         </Link>
+
+        {/* A form so the server action runs (and redirects) on submit. */}
+        <form action={signOut}>
+          <button
+            type="submit"
+            className="focus-ring flex h-10 w-full items-center gap-3 rounded-full px-3 text-sm transition-colors hover:bg-subtle cursor-pointer"
+          >
+            <LogOut size={18} />
+            Sign out
+          </button>
+        </form>
       </div>
     </div>
   );

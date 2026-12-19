@@ -18,7 +18,6 @@ export async function saveWallet(
   id: string | null,
   formData: FormData,
 ): Promise<FormState> {
-  // TODO: check the logged-in user here once auth exists.
   const name = String(formData.get("name") ?? "").trim();
   const opening = String(formData.get("openingBalance") ?? "").trim();
   // An empty field means the wallet started at zero.
@@ -61,7 +60,6 @@ export async function saveWallet(
  * the last wallet or has transactions; the panel only slides out on success.
  */
 export async function deleteWallet(id: string): Promise<FormState> {
-  // TODO: check the logged-in user here once auth exists.
   if ((await listWallets()).length <= 1) {
     // Recording a transaction needs at least one wallet.
     return { errors: { form: "Keep at least one wallet." } };

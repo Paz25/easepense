@@ -1,10 +1,12 @@
 "use client";
+import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { navItems } from "@/lib/nav-items";
 import { ProfileMenu } from "@/components/layout/ProfileMenu";
+import type { CurrentUser } from "@/types/user";
 
-export default function Sidebar() {
+export default function Sidebar({ user }: { user: Promise<CurrentUser> }) {
   const pathname = usePathname();
 
   return (
@@ -37,7 +39,16 @@ export default function Sidebar() {
       </nav>
 
       <div className="ml-auto md:ml-0 md:mt-auto">
-        <ProfileMenu />
+        {/* Same footprint as the avatar button while the session loads. */}
+        <Suspense
+          fallback={
+            <div className="p-1 md:p-2">
+              <div className="size-9 animate-pulse rounded-full bg-rail-active" />
+            </div>
+          }
+        >
+          <ProfileMenu user={user} />
+        </Suspense>
       </div>
     </aside>
   );
