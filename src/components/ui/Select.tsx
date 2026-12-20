@@ -26,12 +26,30 @@ type Props = {
   className?: string;
   /** Which side of the trigger the list opens on; "top" near the screen bottom. */
   placement?: "bottom" | "top";
+  /**
+   * Typeable: the trigger is a text field that filters the list as you type.
+   * Enter picks the top match, or the one chosen with the arrow keys.
+   */
+  searchable?: boolean;
 };
+
+/**
+ * Options whose label contains the query (any case), those that start with
+ * it first, so Enter right after typing picks the most likely one.
+ */
+function matching(options: SelectOption[], query: string) {
+  const q = query.trim().toLowerCase();
+  if (!q) return options;
+  const hits = options.filter((o) => o.label.toLowerCase().includes(q));
+  const starts = (o: SelectOption) => o.label.toLowerCase().startsWith(q);
+  return [...hits.filter(starts), ...hits.filter((o) => !starts(o))];
+}
 
 /**
  * A dropdown styled like the app's popovers. A native <select> can't be used:
  * the browser draws its open list and that can't be styled. Keyboard: arrows,
- * Home/End, Enter/Space to pick, Escape to close.
+ * Home/End, Enter/Space to pick, Escape to close. `searchable` swaps the
+ * button for a text field (Space types, Home/End move the caret).
  */
 export function Select({
   options,
@@ -42,22 +60,35 @@ export function Select({
   "aria-label": ariaLabel,
   className,
   placement = "bottom",
+  searchable = false,
 }: Props) {
   const [selected, setSelected] = useState(defaultValue);
   const [open, setOpen] = useState(false);
-  // Index of the highlighted option (keyboard or hover).
+  // What's typed in a searchable select; empty shows every option.
+  const [query, setQuery] = useState("");
+  // Index of the highlighted option in `shown` (keyboard or hover).
   const [active, setActive] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
   const id = useId();
   const optionId = (i: number) => `${id}-option-${i}`;
 
   const current = options.find((o) => o.value === selected);
+  const shown = matching(options, query);
+
+  /** Closes the list and forgets what was typed. */
+  function close() {
+    setOpen(false);
+    setQuery("");
+  }
 
   // Close on a press outside the dropdown.
   useEffect(() => {
     if (!open) return;
     function onPointerDown(e: PointerEvent) {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+      if (!rootRef.current?.contains(e.target as Node)) {
+        setOpen(false);
+        setQuery("");
+      }
     }
     document.addEventListener("pointerdown", onPointerDown);
     return () => document.removeEventListener("pointerdown", onPointerDown);
@@ -85,19 +116,27 @@ export function Select({
 
   function pick(value: string) {
     setSelected(value);
-    setOpen(false);
+    close();
     onChange?.(value);
   }
 
-  function onKeyDown(e: React.KeyboardEvent<HTMLButtonElement>) {
+  function onKeyDown(e: React.KeyboardEvent<HTMLElement>) {
+    // In a text field Space types and Home/End move the caret.
+    const pickKeys = searchable ? ["Enter"] : ["Enter", " "];
     if (!open) {
-      if (["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) {
+      // Enter also mustn't submit the form from a searchable field.
+      if (["ArrowDown", "ArrowUp", ...pickKeys].includes(e.key)) {
         e.preventDefault();
         openList();
       }
       return;
     }
-    const last = options.length - 1;
+    const last = shown.length - 1;
+    if (pickKeys.includes(e.key)) {
+      e.preventDefault();
+      if (shown[active]) pick(shown[active].value);
+      return;
+    }
     switch (e.key) {
       case "ArrowDown":
         e.preventDefault();
@@ -108,28 +147,51 @@ export function Select({
         setActive((i) => Math.max(i - 1, 0));
         break;
       case "Home":
-        e.preventDefault();
-        setActive(0);
-        break;
       case "End":
+        if (searchable) break;
         e.preventDefault();
-        setActive(last);
-        break;
-      case "Enter":
-      case " ":
-        e.preventDefault();
-        if (options[active]) pick(options[active].value);
+        setActive(e.key === "Home" ? 0 : last);
         break;
       case "Escape":
         // preventDefault tells the side panel this Escape is already handled.
         e.preventDefault();
-        setOpen(false);
+        close();
         break;
       case "Tab":
-        setOpen(false);
+        close();
         break;
     }
   }
+
+  // Shared by the button and the text field.
+  const comboboxProps = {
+    role: "combobox",
+    "aria-label": ariaLabel,
+    "aria-haspopup": "listbox",
+    "aria-expanded": open,
+    "aria-controls": `${id}-list`,
+    "aria-activedescendant": open && shown[active] ? optionId(active) : undefined,
+    onKeyDown,
+  } as const;
+
+  const chevron = (
+    <ChevronDown
+      size={18}
+      aria-hidden="true"
+      className={cn(
+        "shrink-0 text-muted transition-transform",
+        open && "rotate-180",
+      )}
+    />
+  );
+
+  // While typing, the icon would describe the old choice, not the query.
+  const showIcon = current?.icon && !query;
+  const triggerClass = cn(
+    "flex h-full w-full items-center gap-2 rounded-full bg-subtle pr-4 text-sm transition-colors hover:bg-subtle-hover",
+    // An icon circle sits closer to the rounded edge than text does.
+    showIcon ? "pl-2" : "pl-4",
+  );
 
   return (
     <div
@@ -143,39 +205,52 @@ export function Select({
           value={selected}
         />
       )}
-      <button
-        type="button"
-        role="combobox"
-        aria-label={ariaLabel}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-controls={`${id}-list`}
-        aria-activedescendant={open ? optionId(active) : undefined}
-        onClick={() => (open ? setOpen(false) : openList())}
-        onKeyDown={onKeyDown}
-        // Stops the browser "clicking" the button when Space is released.
-        onKeyUp={(e) => e.key === " " && e.preventDefault()}
-        className={cn(
-          "flex h-full w-full cursor-pointer items-center gap-2 rounded-full bg-subtle pr-4 text-sm transition-colors hover:bg-subtle-hover focus-ring",
-          // An icon circle sits closer to the rounded edge than text does.
-          current?.icon ? "pl-2" : "pl-4",
-        )}
-      >
-        {current?.icon}
-        <span
-          className={cn("flex-1 truncate text-left", !current && "text-muted")}
+      {searchable ? (
+        // The pill is the wrapper, so its focus ring surrounds icon + text.
+        <div className={cn(triggerClass, "cursor-text focus-ring-within")}>
+          {showIcon && current.icon}
+          <input
+            {...comboboxProps}
+            aria-autocomplete="list"
+            autoComplete="off"
+            // Closed: the choice. Open: what's typed, the choice as a hint.
+            value={open ? query : (current?.label ?? "")}
+            placeholder={open ? (current?.label ?? placeholder) : placeholder}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              // The top match is the one Enter picks.
+              setActive(0);
+              setOpen(true);
+            }}
+            onClick={() => (open ? close() : openList())}
+            // Option clicks keep focus here (onMouseDown on the list), so a
+            // blur means the user left the field: drop the half-typed text.
+            onBlur={close}
+            className="h-full min-w-0 flex-1 truncate bg-transparent outline-none placeholder:text-muted"
+          />
+          {chevron}
+        </div>
+      ) : (
+        <button
+          type="button"
+          {...comboboxProps}
+          onClick={() => (open ? close() : openList())}
+          // Stops the browser "clicking" the button when Space is released.
+          onKeyUp={(e) => e.key === " " && e.preventDefault()}
+          className={cn(triggerClass, "cursor-pointer focus-ring")}
         >
-          {current?.label ?? placeholder}
-        </span>
-        <ChevronDown
-          size={18}
-          aria-hidden="true"
-          className={cn(
-            "shrink-0 text-muted transition-transform",
-            open && "rotate-180",
-          )}
-        />
-      </button>
+          {current?.icon}
+          <span
+            className={cn(
+              "flex-1 truncate text-left",
+              !current && "text-muted",
+            )}
+          >
+            {current?.label ?? placeholder}
+          </span>
+          {chevron}
+        </button>
+      )}
 
       <ul
         id={`${id}-list`}
@@ -197,7 +272,7 @@ export function Select({
             : "pointer-events-none scale-95 opacity-0",
         )}
       >
-        {options.map((o, i) => (
+        {shown.map((o, i) => (
           <li
             key={o.value}
             id={optionId(i)}
@@ -222,6 +297,9 @@ export function Select({
             )}
           </li>
         ))}
+        {shown.length === 0 && (
+          <li className="px-3 py-2 text-sm text-muted">No matches</li>
+        )}
       </ul>
     </div>
   );

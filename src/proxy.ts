@@ -25,9 +25,11 @@ export async function proxy(request: NextRequest) {
     },
   );
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // getClaims verifies the token locally with the project's public signing
+  // key (ES256), so unlike getUser it costs no Auth round trip per request.
+  // It still refreshes an expired token, writing the new cookie via setAll.
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims;
   const isPublic = PUBLIC_PATHS.some((p) =>
     request.nextUrl.pathname.startsWith(p),
   );

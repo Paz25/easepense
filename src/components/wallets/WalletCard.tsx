@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Pencil, Wallet as WalletIcon } from "lucide-react";
+import { PanelLink } from "@/components/ui/PanelLink";
 import { formatRupiah } from "@/lib/formats";
 import type { WalletSummary } from "@/types/wallet";
 
@@ -44,14 +45,13 @@ export function WalletCard({ wallet: w, editHref }: Props) {
       </span>
 
       {/* `relative z-10` lifts it above the stretched link. */}
-      <Link
+      <PanelLink
         href={editHref}
-        scroll={false}
         aria-label={`Edit ${w.name}`}
         className="focus-ring relative z-10 flex size-9 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-panel"
       >
         <Pencil size={18} />
-      </Link>
+      </PanelLink>
     </li>
   );
 }

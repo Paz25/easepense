@@ -58,7 +58,7 @@ export function ProfileMenu({ user }: { user: Promise<CurrentUser> }) {
         aria-haspopup="dialog"
         aria-expanded={open}
         className={cn(
-          "focus-ring-rail flex items-center justify-center rounded-3xl p-1 transition-colors hover:bg-rail-active cursor-pointer md:p-2",
+          "focus-ring-rail flex items-center justify-center rounded-3xl p-1 transition-colors hover:bg-rail-active cursor-pointer sm:p-2",
           open && "bg-rail-active",
         )}
       >

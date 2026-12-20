@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useSearchParams } from "next/navigation";
+import { AmountInput } from "@/components/ui/AmountInput";
 import { Field, INPUT_CLASS } from "@/components/ui/Field";
 import { SidePanel, type PanelControls } from "@/components/ui/SidePanel";
 import { formatRupiah } from "@/lib/formats";
@@ -14,6 +16,32 @@ type Props = {
   /** The page to go back to when the panel closes. */
   returnTo: string;
 };
+
+/**
+ * Opens the panel from the URL, read in the browser: `?edit=<id>` edits that
+ * wallet, `?new=1` adds one. Reading the URL here (not on the server) is what
+ * lets `PanelLink` open the panel without a round trip. The page has every
+ * wallet, so the one being edited is always in `wallets`.
+ */
+export function WalletPanelFromUrl({
+  wallets,
+  returnTo,
+}: {
+  wallets: WalletSummary[];
+  returnTo: string;
+}) {
+  const searchParams = useSearchParams();
+  const editing = wallets.find((w) => w.id === searchParams.get("edit"));
+  if (!editing && !searchParams.has("new")) return null;
+  return (
+    <WalletPanel
+      // A new key starts the form fresh when switching wallets.
+      key={editing?.id ?? "new"}
+      wallet={editing}
+      returnTo={returnTo}
+    />
+  );
+}
 
 /** Side panel to add or edit a wallet (name, opening balance), or delete it. */
 export function WalletPanel({ wallet: w, returnTo }: Props) {
@@ -94,13 +122,11 @@ export function WalletPanel({ wallet: w, returnTo }: Props) {
             error={errors.openingBalance}
             hint="What was in this wallet before your first recorded transaction."
           >
-            <input
+            <AmountInput
               name="openingBalance"
-              type="number"
-              inputMode="numeric"
-              step={1}
+              // Negative: e.g. a credit card that starts in debt.
+              allowNegative
               defaultValue={w?.openingBalance ?? 0}
-              className={`${INPUT_CLASS} tabular-nums`}
             />
           </Field>
 

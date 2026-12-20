@@ -88,8 +88,8 @@ export function QuickAdd({ wallets, detailsHref }: Props) {
   return (
     // Pinned to the main panel (`relative` in the app layout), just above its
     // bottom padding so the scroll-fade mask doesn't fade it. From `sm`,
-    // `w-fit` + `mx-auto` between the insets shrinks it to its content and
-    // centres it; on phones it spans the panel and the controls wrap below.
+    // `w-fit` + `mx-auto` between the insets shrinks it to its content (the
+    // input row while stacked) and centres it; on phones it spans the panel.
     <form
       onSubmit={onSubmit}
       className="absolute inset-x-5 bottom-6 z-10 mx-auto flex flex-col gap-2 rounded-3xl bg-panel p-2 shadow-xl ring-1 ring-black/5 sm:inset-x-8 sm:bottom-7 sm:w-fit dark:ring-white/10"
@@ -103,9 +103,10 @@ export function QuickAdd({ wallets, detailsHref }: Props) {
         </p>
       )}
 
-      {/* Phones: compact dropdowns on top, input + buttons below.
-          From `sm`: everything in one row. */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+      {/* Phones and tablets: compact dropdowns on top, input + buttons below.
+          From `xl`: everything in one row (it needs ~900px, more than the
+          main panel has on a tablet next to the sidebar). */}
+      <div className="flex flex-col gap-2 xl:flex-row xl:items-center">
         <div className="flex items-center gap-2">
           <Select
             aria-label="Type"
@@ -113,7 +114,7 @@ export function QuickAdd({ wallets, detailsHref }: Props) {
             options={TYPE_OPTIONS}
             defaultValue={type}
             onChange={changeType}
-            className="h-9 font-semibold sm:h-12"
+            className="h-9 font-semibold xl:h-12"
           />
           {/* `key` resets the choice when the type (and so the list) changes. */}
           {type !== "transfer" && (
@@ -133,8 +134,8 @@ export function QuickAdd({ wallets, detailsHref }: Props) {
               }))}
               defaultValue={category}
               onChange={setCategory}
-              // Phones: fills the row, long names truncate.
-              className="h-9 min-w-0 flex-1 font-semibold sm:h-12 sm:flex-none"
+              // Stacked (below `xl`): fills the row, long names truncate.
+              className="h-9 min-w-0 flex-1 font-semibold xl:h-12 xl:flex-none"
             />
           )}
         </div>
