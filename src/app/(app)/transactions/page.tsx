@@ -5,12 +5,13 @@ import { CategoryIcon } from "@/components/transactions/CategoryIcon";
 import { FilterSelect } from "@/components/ui/FilterSelect";
 import { QuickAdd } from "@/components/transactions/QuickAdd";
 import { TransactionList } from "@/components/transactions/TransactionList";
-import { TransactionPanel } from "@/components/transactions/TransactionPanel";
+import { TransactionPanelFromUrl } from "@/components/transactions/TransactionPanel";
 import { TypeFilter } from "@/components/transactions/TypeFilter";
-import { getPeriod, resolvePeriod, timeIn, todayIn } from "@/lib/cycle";
+import { getPeriod, periodFromParams, timeIn, todayIn } from "@/lib/cycle";
 import { getTransaction, listTransactions } from "@/lib/data/transactions";
 import { listWallets } from "@/lib/data/wallets";
 import { CYCLE_RULE, TIME_ZONE } from "@/lib/settings";
+import { getSavedPeriod } from "@/lib/data/settings";
 import {
   EXPENSE_CATEGORIES,
   INCOME_CATEGORIES,
@@ -45,8 +46,8 @@ export default function TransactionsPage({
 }) {
   return (
     // Room to scroll the last rows above the floating QuickAdd bar
-    // (two rows tall on phones, one from `sm`).
-    <div className="flex flex-col gap-6 pb-32 sm:pb-24">
+    // (two rows tall up to `xl`, one from `xl`).
+    <div className="flex flex-col gap-6 pb-32 xl:pb-24">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-title font-extrabold">Transactions</h1>
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
@@ -79,7 +80,11 @@ async function HeaderControls({
   return (
     <DateFilter
       rule={CYCLE_RULE}
-      period={resolvePeriod(CYCLE_RULE, params, today)}
+      period={
+        periodFromParams(params) ??
+        (await getSavedPeriod()) ??
+        getPeriod(CYCLE_RULE, today)
+      }
       current={getPeriod(CYCLE_RULE, today)}
     />
   );
@@ -94,12 +99,16 @@ async function TransactionsContent({
   await connection();
 
   const today = todayIn(TIME_ZONE);
-  const period = resolvePeriod(CYCLE_RULE, params, today);
+  // URL range, else the range last picked (saved), else today's period.
+  const period =
+    periodFromParams(params) ??
+    (await getSavedPeriod()) ??
+    getPeriod(CYCLE_RULE, today);
   const editId = typeof params.edit === "string" ? params.edit : undefined;
   // Each filter: an unknown or missing param → undefined → no filtering.
   const type = TRANSACTION_TYPES.find((t) => t === params.type);
-  const wallets = await listWallets();
-  const walletId = wallets.find((w) => w.id === params.wallet)?.id;
+  const walletParam =
+    typeof params.wallet === "string" ? params.wallet : undefined;
   // Categories that fit the chosen type; all of them (deduplicated) for "All".
   const categories: readonly (ExpenseCategory | IncomeCategory)[] =
     type === "income"
@@ -111,11 +120,22 @@ async function TransactionsContent({
           : [...new Set([...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES])];
   const category = categories.find((c) => c === params.category);
 
-  const [transactions, editing] = await Promise.all([
-    listTransactions(period, { type, walletId, category }),
+  // One round trip: the list is filtered by the URL's wallet before we know
+  // that wallet exists.
+  // `linked`: only matters on a direct visit to `?edit=<id>`; clicks on a row
+  // open the panel in the browser without coming back here.
+  const [wallets, filtered, linked] = await Promise.all([
+    listWallets(),
+    listTransactions(period, { type, walletId: walletParam, category }),
     editId ? getTransaction(editId) : undefined,
   ]);
-  const panelOpen = params.new !== undefined || editing !== undefined;
+  const walletId = wallets.find((w) => w.id === walletParam)?.id;
+  // An unknown wallet (e.g. deleted) shows all wallets; only that rare stale
+  // link costs a second query.
+  const transactions =
+    walletParam && !walletId
+      ? await listTransactions(period, { type, category })
+      : filtered;
 
   return (
     <>
@@ -164,15 +184,13 @@ async function TransactionsContent({
         wallets={wallets}
         detailsHref={transactionsHref(params, { new: "1" })}
       />
-      {panelOpen && (
-        <TransactionPanel
-          key={editing?.id ?? "new"}
-          transaction={editing}
-          wallets={wallets}
-          now={{ date: today, time: timeIn(TIME_ZONE) }}
-          returnTo={transactionsHref(params)}
-        />
-      )}
+      <TransactionPanelFromUrl
+        transactions={transactions}
+        linked={linked}
+        wallets={wallets}
+        now={{ date: today, time: timeIn(TIME_ZONE) }}
+        returnTo={transactionsHref(params)}
+      />
     </>
   );
 }

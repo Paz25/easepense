@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useState, useTransition } from "react";
+import { useSearchParams } from "next/navigation";
 import { ImagePlus } from "lucide-react";
 import { CategoryIcon } from "@/components/transactions/CategoryIcon";
 import { Field, INPUT_CLASS } from "@/components/ui/Field";
@@ -36,6 +37,43 @@ type Props = {
   /** The list URL to go back to when the panel closes. */
   returnTo: string;
 };
+
+type FromUrlProps = Omit<Props, "transaction"> & {
+  /** The list on screen: where `?edit=<id>` is looked up first. */
+  transactions: Transaction[];
+  /**
+   * The server's lookup of `?edit=<id>` on a direct visit, for a transaction
+   * that isn't in the filtered list (e.g. a link from another period).
+   */
+  linked?: Transaction;
+};
+
+/**
+ * Opens the panel from the URL, read in the browser: `?edit=<id>` edits that
+ * transaction, `?new=1` starts a new one. Reading the URL here (not on the
+ * server) is what lets `PanelLink` open the panel without a round trip.
+ */
+export function TransactionPanelFromUrl({
+  transactions,
+  linked,
+  ...props
+}: FromUrlProps) {
+  const searchParams = useSearchParams();
+  const editId = searchParams.get("edit");
+  const editing = editId
+    ? (transactions.find((t) => t.id === editId) ??
+      (linked?.id === editId ? linked : undefined))
+    : undefined;
+  if (!editing && !searchParams.has("new")) return null;
+  return (
+    <TransactionPanel
+      // A new key starts the form fresh when switching transactions.
+      key={editing?.id ?? "new"}
+      transaction={editing}
+      {...props}
+    />
+  );
+}
 
 export function TransactionPanel({
   transaction: t,

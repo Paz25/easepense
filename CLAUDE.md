@@ -146,7 +146,7 @@ to the bottom), `ml-auto` (push one item right), `mt-2`/`mb-2` between a trigger
 | List                              | day groups `gap-6`; day header → rows and between rows `gap-2`; header `px-4`             |
 | List row                          | `p-4 gap-3`, text block `gap-1`                                                              |
 | Form                              | fields `gap-4`; label → control `gap-2`; two fields side by side `grid grid-cols-2 gap-2` |
-| Sidebar                           | `p-3 gap-3`, items `p-4`; phone bottom bar `p-2 gap-1`, items `p-3` (44px)               |
+| Sidebar                           | `p-3 gap-3`, items `p-4` (52px) from `sm`; phone top bar (below `sm`) `p-2 gap-1`, items `p-3` (44px) |
 | Popover with content              | `p-4`                                                                                          |
 | Menu / dropdown list              | `p-2`, rows `px-3 py-2` (`pl-1.5 py-1.5` with a leading circle)                            |
 | Floating bar                      | `p-2 gap-2`, pinned `inset-x-5 bottom-6 sm:inset-x-8 sm:bottom-7` to the main panel          |

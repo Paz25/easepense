@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Calendar, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { rememberPeriod } from "@/app/(app)/actions";
 import { cn } from "@/lib/cn";
 import {
   formatMonth,
@@ -59,8 +60,14 @@ export default function DateFilter({ rule, period, current }: Props) {
     setOpen((o) => !o);
   }
 
-  /** Changes the period in the URL, keeping its other params (e.g. `?type=`). */
+  /**
+   * Changes the period in the URL, keeping its other params (e.g. `?type=`),
+   * and saves it as the user's default. The save isn't awaited: Next lets the
+   * navigation go ahead of a pending action, and the save still completes.
+   * A failed save only loses the default, so it's ignored.
+   */
   function apply(next: Period) {
+    rememberPeriod(next).catch(() => {});
     const query = new URLSearchParams(searchParams);
     query.set("from", next.startDate);
     query.set("to", next.endDate);

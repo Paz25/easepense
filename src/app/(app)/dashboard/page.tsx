@@ -7,10 +7,11 @@ import {
   getPeriod,
   periodLength,
   todayIn,
-  resolvePeriod,
+  periodFromParams,
 } from "@/lib/cycle";
 import { dailySpending, summarize } from "@/lib/summary";
 import { CYCLE_RULE, TIME_ZONE } from "@/lib/settings";
+import { getSavedPeriod } from "@/lib/data/settings";
 import { listTransactions } from "@/lib/data/transactions";
 import { listWallets, listWalletSummaries } from "@/lib/data/wallets";
 import { ExpenseSummaryCard } from "@/components/widgets/ExpenseSummaryCard";
@@ -55,7 +56,11 @@ async function PeriodFilter({ searchParams }: { searchParams: SearchParams }) {
   return (
     <DateFilter
       rule={CYCLE_RULE}
-      period={resolvePeriod(CYCLE_RULE, params, today)}
+      period={
+        periodFromParams(params) ??
+        (await getSavedPeriod()) ??
+        getPeriod(CYCLE_RULE, today)
+      }
       current={getPeriod(CYCLE_RULE, today)}
     />
   );
@@ -88,15 +93,26 @@ async function DashboardWidgets({
   await connection();
 
   const today = todayIn(TIME_ZONE);
-  const period = resolvePeriod(CYCLE_RULE, params, today);
+  // URL range, else the range last picked (saved), else today's period.
+  const period =
+    periodFromParams(params) ??
+    (await getSavedPeriod()) ??
+    getPeriod(CYCLE_RULE, today);
 
-  const wallets = await listWalletSummaries();
+  const walletParam =
+    typeof params.wallet === "string" ? params.wallet : undefined;
+  // One round trip: the list is filtered by the URL's wallet before we know
+  // that wallet exists.
+  const [wallets, filtered] = await Promise.all([
+    listWalletSummaries(),
+    listTransactions(period, { walletId: walletParam }),
+  ]);
   // The selected wallet, with its current balance; undefined = all wallets
-  // (also for an unknown id, so a stale link falls back to everything).
-  const wallet = wallets.find((w) => w.id === params.wallet);
-  const transactions = await listTransactions(period, {
-    walletId: wallet?.id,
-  });
+  // (also for an unknown id, so a stale link falls back to everything; only
+  // that rare case costs a second query).
+  const wallet = wallets.find((w) => w.id === walletParam);
+  const transactions =
+    walletParam && !wallet ? await listTransactions(period) : filtered;
   const { income, spent, incomeByCategory, expenseByCategory, expenseByGroup } =
     summarize(transactions);
   const net = income - spent;

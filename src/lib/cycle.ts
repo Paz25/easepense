@@ -77,12 +77,17 @@ export function timeIn(timeZone: string): string {
   }).format(new Date());
 }
 
-/** The period in `?from=&to=`, or today's period when missing or invalid. */
-export function resolvePeriod(
-  rule: CycleRule,
-  { from, to }: { from?: string | string[]; to?: string | string[] },
-  today: ISODate,
-): Period {
+/**
+ * The period in `?from=&to=`, or `undefined` when missing or invalid; the
+ * page then falls back to the saved range, then to today's period.
+ */
+export function periodFromParams({
+  from,
+  to,
+}: {
+  from?: string | string[];
+  to?: string | string[];
+}): Period | undefined {
   if (
     typeof from === "string" &&
     typeof to === "string" &&
@@ -92,7 +97,6 @@ export function resolvePeriod(
   ) {
     return { startDate: from, endDate: to };
   }
-  return getPeriod(rule, today);
 }
 
 export function monthOf(iso: ISODate): YearMonth {

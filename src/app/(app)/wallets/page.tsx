@@ -1,55 +1,44 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { connection } from "next/server";
 import { Plus } from "lucide-react";
+import { PanelLink } from "@/components/ui/PanelLink";
 import { WalletCard } from "@/components/wallets/WalletCard";
-import { WalletPanel } from "@/components/wallets/WalletPanel";
+import { WalletPanelFromUrl } from "@/components/wallets/WalletPanel";
 import { cn } from "@/lib/cn";
 import { listWalletSummaries } from "@/lib/data/wallets";
 import { formatRupiah } from "@/lib/formats";
 
-type SearchParams = Promise<Record<string, string | string[] | undefined>>;
-
-/** `?new=1` opens the panel empty, `?edit=<id>` opens it on that wallet. */
-export default function WalletsPage({
-  searchParams,
-}: {
-  searchParams: SearchParams;
-}) {
+/**
+ * `?new=1` opens the panel empty, `?edit=<id>` opens it on that wallet; both
+ * are read in the browser by `WalletPanelFromUrl`.
+ */
+export default function WalletsPage() {
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-title font-extrabold">Wallets</h1>
-        <Link
+        <PanelLink
           href="/wallets?new=1"
-          scroll={false}
           className="focus-ring flex h-12 items-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-black transition-colors hover:bg-accent-hover"
         >
           <Plus size={18} />
           Add wallet
-        </Link>
+        </PanelLink>
       </header>
 
       <Suspense fallback={<WalletsFallback />}>
-        <WalletsContent searchParams={searchParams} />
+        <WalletsContent />
       </Suspense>
     </div>
   );
 }
 
-async function WalletsContent({
-  searchParams,
-}: {
-  searchParams: SearchParams;
-}) {
-  const params = await searchParams;
+async function WalletsContent() {
   // Balances change with every transaction: always read fresh data.
   await connection();
 
   const wallets = await listWalletSummaries();
   const total = wallets.reduce((sum, w) => sum + w.balance, 0);
-  const editing = wallets.find((w) => w.id === params.edit);
-  const panelOpen = params.new !== undefined || editing !== undefined;
 
   return (
     <>
@@ -78,13 +67,10 @@ async function WalletsContent({
         ))}
       </ul>
 
-      {panelOpen && (
-        <WalletPanel
-          key={editing?.id ?? "new"}
-          wallet={editing}
-          returnTo="/wallets"
-        />
-      )}
+      <WalletPanelFromUrl
+        wallets={wallets}
+        returnTo="/wallets"
+      />
     </>
   );
 }

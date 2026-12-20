@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { CategoryIcon } from "@/components/transactions/CategoryIcon";
+import { PanelLink } from "@/components/ui/PanelLink";
 import { cn } from "@/lib/cn";
 import { formatDateWithWeekday, formatRupiah } from "@/lib/formats";
 import type { ISODate } from "@/types/cycle";
@@ -55,9 +55,8 @@ export function TransactionList({ transactions, wallets, editHref }: Props) {
             <ul className="flex flex-col gap-2">
               {items.map((t) => (
                 <li key={t.id}>
-                  <Link
+                  <PanelLink
                     href={editHref(t.id)}
-                    scroll={false}
                     className="focus-ring flex items-center gap-3 rounded-3xl bg-subtle p-4 transition-colors hover:bg-subtle-hover"
                   >
                     <CategoryIcon
@@ -86,7 +85,7 @@ export function TransactionList({ transactions, wallets, editHref }: Props) {
                             signed: t.type === "income",
                           })}
                     </span>
-                  </Link>
+                  </PanelLink>
                 </li>
               ))}
             </ul>
