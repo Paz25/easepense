@@ -1,8 +1,9 @@
 import { parseISODate } from "@/lib/date";
 
-const dateWithWeekday = new Intl.DateTimeFormat("id-ID", {
+// English names; the parts are joined in `formatDateWithWeekday`.
+const dateWithWeekday = new Intl.DateTimeFormat("en-GB", {
   weekday: "short",
-  day: "numeric",
+  day: "2-digit",
   month: "short",
 });
 
@@ -21,5 +22,13 @@ export function formatPercent(value: number) {
   return `${Math.round(value)}%`;
 }
 
-export const formatDateWithWeekday = (iso: string) =>
-  dateWithWeekday.format(parseISODate(iso));
+/**
+ * "2026-12-05" → "Sat, 05 Dec". `format()` would let the locale decide the
+ * punctuation (en-GB gives "Sat 05 Dec"), so the parts are joined here.
+ */
+export function formatDateWithWeekday(iso: string) {
+  const parts = dateWithWeekday.formatToParts(parseISODate(iso));
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((p) => p.type === type)?.value;
+  return `${part("weekday")}, ${part("day")} ${part("month")}`;
+}

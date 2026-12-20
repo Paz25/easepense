@@ -207,6 +207,16 @@ body {
   }
 }
 
+/* Same ring on a wrapper whose inner text field has focus (searchable
+   Select: the pill is the wrapper, the input inside has no outline). Text
+   fields always match :focus-visible, so :focus-within behaves the same. */
+@utility focus-ring-within {
+  &:focus-within {
+    outline: 2px solid color-mix(in oklab, var(--color-fg) 50%, transparent);
+    outline-offset: 2px;
+  }
+}
+
 /* Same, for elements on dark surfaces (sidebar, rail card). */
 @utility focus-ring-rail {
   outline: none;

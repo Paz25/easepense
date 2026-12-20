@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useSearchParams } from "next/navigation";
+import { AmountInput } from "@/components/ui/AmountInput";
 import { Field, INPUT_CLASS } from "@/components/ui/Field";
 import { SidePanel, type PanelControls } from "@/components/ui/SidePanel";
 import { formatRupiah } from "@/lib/formats";
@@ -121,13 +122,11 @@ export function WalletPanel({ wallet: w, returnTo }: Props) {
             error={errors.openingBalance}
             hint="What was in this wallet before your first recorded transaction."
           >
-            <input
+            <AmountInput
               name="openingBalance"
-              type="number"
-              inputMode="numeric"
-              step={1}
+              // Negative: e.g. a credit card that starts in debt.
+              allowNegative
               defaultValue={w?.openingBalance ?? 0}
-              className={`${INPUT_CLASS} tabular-nums`}
             />
           </Field>
 

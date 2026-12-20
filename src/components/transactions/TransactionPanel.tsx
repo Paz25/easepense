@@ -4,6 +4,7 @@ import { startTransition, useState, useTransition } from "react";
 import { useSearchParams } from "next/navigation";
 import { ImagePlus } from "lucide-react";
 import { CategoryIcon } from "@/components/transactions/CategoryIcon";
+import { AmountInput } from "@/components/ui/AmountInput";
 import { Field, INPUT_CLASS } from "@/components/ui/Field";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Select } from "@/components/ui/Select";
@@ -146,6 +147,8 @@ export function TransactionPanel({
               name="name"
               required
               maxLength={80}
+              // A new transaction starts at its name (Ctrl+Alt+T, "Add details").
+              autoFocus={!t}
               defaultValue={t?.name}
               placeholder="e.g. Kopi pagi"
               className={INPUT_CLASS}
@@ -156,15 +159,10 @@ export function TransactionPanel({
             label="Amount (Rp)"
             error={errors.amount}
           >
-            <input
+            <AmountInput
               name="amount"
-              type="number"
-              inputMode="numeric"
               required
-              min={1}
-              step={1}
               defaultValue={t?.amount}
-              className={`${INPUT_CLASS} tabular-nums`}
             />
           </Field>
 
@@ -178,6 +176,7 @@ export function TransactionPanel({
                   className="h-12 w-full"
                   name="fromWalletId"
                   aria-label="From"
+                  searchable
                   options={walletOptions}
                   defaultValue={
                     t?.type === "transfer" ? t.fromWalletId : wallets[0]?.id
@@ -192,6 +191,7 @@ export function TransactionPanel({
                   className="h-12 w-full"
                   name="toWalletId"
                   aria-label="To"
+                  searchable
                   options={walletOptions}
                   defaultValue={
                     t?.type === "transfer" ? t.toWalletId : wallets[1]?.id
@@ -209,6 +209,7 @@ export function TransactionPanel({
                   className="h-12 w-full"
                   name="walletId"
                   aria-label="Wallet"
+                  searchable
                   options={walletOptions}
                   defaultValue={
                     t && t.type !== "transfer" ? t.walletId : wallets[0]?.id
@@ -225,6 +226,7 @@ export function TransactionPanel({
                   key={type}
                   name="category"
                   aria-label="Category"
+                  searchable
                   placeholder="Choose a category"
                   options={categories.map((c) => ({
                     value: c,
