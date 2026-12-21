@@ -88,8 +88,10 @@ type Props = {
 
 /** A category's icon in a coloured circle. */
 export function CategoryIcon({ category, small }: Props) {
+  // `?? Miscellaneous`: the database column is plain text, so a row edited by
+  // hand can hold a name that isn't in the list; show the neutral icon.
   const { icon: Icon, color } = category
-    ? CATEGORY_STYLE[category]
+    ? (CATEGORY_STYLE[category] ?? CATEGORY_STYLE.Miscellaneous)
     : TRANSFER_STYLE;
 
   return (
