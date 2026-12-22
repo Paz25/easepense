@@ -7,12 +7,13 @@ import { formatPercent, formatRupiah } from "@/lib/formats";
 type Props = {
   spent: number;
   /**
-   * Balance as of today (selected wallet, or all of them): what the
+   * Money there was to spend in the period (selected wallet, or all of
+   * them): the balance at its start plus everything that came in. What the
    * spending is measured against.
    */
-  balance: number;
-  /** How to name `balance`, e.g. "GoPay balance" or "total balance". */
-  balanceLabel: string;
+  available: number;
+  /** Where `available` was, e.g. "in GoPay" or "across all wallets". */
+  availableLabel: string;
   /** Spending divided by `spendingDays`. */
   averagePerDay: number;
   /** Days in the period with at least one expense. */
@@ -28,17 +29,17 @@ type Props = {
 
 export function ExpenseSummaryCard({
   spent,
-  balance,
-  balanceLabel,
+  available,
+  availableLabel,
   averagePerDay,
   spendingDays,
   dailyBudget,
   className,
 }: Props) {
-  // Spending as a share of the balance; with no balance left, any spending
-  // fills the bar.
+  // Spending as a share of the money available; with nothing available, any
+  // spending fills the bar.
   const spentPercent =
-    balance > 0 ? (spent / balance) * 100 : spent > 0 ? 100 : 0;
+    available > 0 ? (spent / available) * 100 : spent > 0 ? 100 : 0;
 
   return (
     <Card
@@ -63,20 +64,24 @@ export function ExpenseSummaryCard({
 
       <div className="mt-auto flex flex-col gap-2">
         <p className="text-body text-ink">
-          {balance > 0 ? (
+          {available > 0 ? (
             <>
               <strong className="text-fg tabular-nums">
                 {formatPercent(spentPercent)}
               </strong>{" "}
-              of the {balanceLabel}
+              of the{" "}
+              <strong className="text-fg tabular-nums">
+                {formatRupiah(available)}
+              </strong>{" "}
+              available {availableLabel}
             </>
           ) : (
-            "No balance left"
+            "No money available this period"
           )}
         </p>
         <ProgressBar
           value={spentPercent}
-          label={`Spending is ${formatPercent(spentPercent)} of the ${balanceLabel}`}
+          label={`Spending is ${formatPercent(spentPercent)} of the ${formatRupiah(available)} available ${availableLabel}`}
           fillClassName="bg-orange-strong"
           trackClassName="bg-panel"
         />

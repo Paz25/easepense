@@ -8,10 +8,16 @@ import { addDays, periodLength } from "@/lib/cycle";
 import type { Period } from "@/types/cycle";
 import type { CategoryShare, DailyPoint, GroupShare } from "@/types/summary";
 
-/** Totals for a list of transactions (already filtered to one period). */
-export function summarize(transactions: Transaction[]) {
+/**
+ * Totals for a list of transactions (already filtered to one period).
+ * With `walletId`, transfers into and out of that wallet are summed too;
+ * without it (all wallets) they cancel out, so both stay 0.
+ */
+export function summarize(transactions: Transaction[], walletId?: string) {
   let income = 0;
   let spent = 0;
+  let transferIn = 0;
+  let transferOut = 0;
   const incomeTotals = new Map<string, number>();
   const expenseTotals = new Map<string, number>();
 
@@ -38,12 +44,18 @@ export function summarize(transactions: Transaction[]) {
       );
 
       groupTotals[EXPENSE_GROUP_OF[t.category]] += t.amount;
+    } else if (walletId) {
+      // Only transfers reach here.
+      if (t.toWalletId === walletId) transferIn += t.amount;
+      if (t.fromWalletId === walletId) transferOut += t.amount;
     }
   }
 
   return {
     income,
     spent,
+    transferIn,
+    transferOut,
     incomeByCategory: rankCategories(incomeTotals, income),
     expenseByCategory: rankCategories(expenseTotals, spent),
     expenseByGroup: EXPENSE_GROUPS.map(

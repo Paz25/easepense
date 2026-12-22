@@ -12,7 +12,10 @@ export type NetFlowDetail = {
 };
 
 type Props = {
-  /** Income minus expenses in the period (transfers excluded). */
+  /**
+   * Income minus expenses in the period; for one wallet, plus transfers in
+   * and minus transfers out (across all wallets they cancel out).
+   */
   net: number;
   detail: NetFlowDetail;
   className: string;
