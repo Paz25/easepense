@@ -206,6 +206,7 @@ Responsive (mobile first; phones are ~300px of content width, `sm` = 640px):
 - Nothing may overflow horizontally. Rows that can't fit become `flex-col` below `sm`, or let one item `flex-1 min-w-0` and truncate
 - Header controls go full width on phones (`w-full sm:w-auto`); the date filter is one row: arrows fixed, range button `flex-1`
 - Popovers anchored to a full-width control span its row on phones (`inset-x-0`, `sm:left-auto sm:w-80`)
+- Popovers anchored to a small trigger (`InfoPopover`) hang `right-0` under it with a fixed width, capped at `max-w-[calc(100vw-5rem)]` so they stay on screen on phones
 - Touch targets stay `h-12` / `size-12` for primary input and buttons; secondary dropdowns may drop to `h-9` on phones (`h-9 sm:h-12`)
 - Hide decorative icons below `sm` before truncating text (`hidden sm:block`); icon-only buttons keep their label as `sr-only sm:not-sr-only`
 
@@ -215,7 +216,6 @@ Motion: `transition-colors` on hover. Popovers and menus fade and scale from 95%
 `ease-out`. The side panel slides in 300ms `ease-out` and out 250ms `ease-in`
 (`animate-slide-in-right` / `animate-slide-out-right`, scrim `animate-fade-in` / `animate-fade-out`);
 with reduced motion, entries are instant and exits run at 1ms so `animationend` still fires.
-
 ## Rules
 
 1. Always hold a You Arent Gonna Need it mentality. Do not overengineer. Never create a function just to use it 2 - 3 times. Never expand scope without permission. Always suggest possible scope improvements for work if they make sense. All work must be justifiable. Assess where on the scale of "quick and dirty" to "production grade" a project is for how much engineering you do**.**

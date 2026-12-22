@@ -13,6 +13,8 @@ type CardProps = {
   tileClassName?: string;
   /** Shown at the right of the header, e.g. a SegmentedControl. */
   action?: ReactNode;
+  /** Shown at the right end of the title row, e.g. an InfoPopover. */
+  info?: ReactNode;
   children: ReactNode;
 };
 
@@ -24,6 +26,7 @@ export function Card({
   iconClassName,
   tileClassName = "bg-panel",
   action,
+  info,
   children,
 }: CardProps) {
   return (
@@ -34,19 +37,22 @@ export function Card({
       )}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div
-            className={cn(
-              "flex size-9 shrink-0 items-center justify-center rounded-xl",
-              tileClassName,
-            )}
-          >
-            <Icon
-              size={18}
-              className={iconClassName}
-            />
+        <div className="flex items-center justify-between w-full">
+          <div className="flex items-center gap-3">
+            <div
+              className={cn(
+                "flex size-9 shrink-0 items-center justify-center rounded-xl",
+                tileClassName,
+              )}
+            >
+              <Icon
+                size={18}
+                className={iconClassName}
+              />
+            </div>
+            <h2 className="font-bold">{title}</h2>
           </div>
-          <h2 className="font-bold">{title}</h2>
+          {info}
         </div>
         {action}
       </div>
