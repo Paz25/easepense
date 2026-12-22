@@ -2,7 +2,9 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import DateFilter from "@/components/dashboard/DateFilter";
 import { FilterSelect } from "@/components/ui/FilterSelect";
+import type { Period } from "@/types/cycle";
 import {
+  addDays,
   daysElapsed,
   getPeriod,
   periodLength,
@@ -101,21 +103,40 @@ async function DashboardWidgets({
 
   const walletParam =
     typeof params.wallet === "string" ? params.wallet : undefined;
-  // One round trip: the list is filtered by the URL's wallet before we know
+  // Everything dated after the period (up to any future date): undoing it from
+  // today's balance gives the balance at the period's end.
+  const afterPeriod: Period = {
+    startDate: addDays(period.endDate, 1),
+    endDate: "9999-12-31",
+  };
+  // One round trip: the lists are filtered by the URL's wallet before we know
   // that wallet exists.
-  const [wallets, filtered] = await Promise.all([
+  const [wallets, filtered, filteredAfter] = await Promise.all([
     listWalletSummaries(),
     listTransactions(period, { walletId: walletParam }),
+    listTransactions(afterPeriod, { walletId: walletParam }),
   ]);
   // The selected wallet, with its current balance; undefined = all wallets
   // (also for an unknown id, so a stale link falls back to everything; only
-  // that rare case costs a second query).
+  // that rare case costs extra queries).
   const wallet = wallets.find((w) => w.id === walletParam);
-  const transactions =
-    walletParam && !wallet ? await listTransactions(period) : filtered;
-  const { income, spent, incomeByCategory, expenseByCategory, expenseByGroup } =
-    summarize(transactions);
-  const net = income - spent;
+  const staleWallet = walletParam !== undefined && !wallet;
+  const transactions = staleWallet ? await listTransactions(period) : filtered;
+  const later = staleWallet
+    ? await listTransactions(afterPeriod)
+    : filteredAfter;
+  const {
+    income,
+    spent,
+    transferIn,
+    transferOut,
+    incomeByCategory,
+    expenseByCategory,
+    expenseByGroup,
+  } = summarize(transactions, wallet?.id);
+  // How much the balance changed over the period. For one wallet, transfers
+  // from or to the user's other wallets count too, as in `wallet_summaries`.
+  const net = income - spent + transferIn - transferOut;
 
   // Average over the days that had spending, not every day of the period.
   const spendingDays = new Set(
@@ -128,6 +149,19 @@ async function DashboardWidgets({
   const balance = wallet
     ? wallet.balance
     : wallets.reduce((sum, w) => sum + w.balance, 0);
+
+  // What the spending is measured against: the money there was to spend in
+  // the period, i.e. the balance at its start plus everything that came in.
+  // Worked backwards from today's balance: undo what happened after the
+  // period, then add back what left during it.
+  const afterSums = summarize(later, wallet?.id);
+  const balanceAtEnd =
+    balance -
+    (afterSums.income -
+      afterSums.spent +
+      afterSums.transferIn -
+      afterSums.transferOut);
+  const available = balanceAtEnd + spent + transferOut;
 
   // Daily budget: the balance (selected wallet, or all of them) spread over
   // the period's remaining days, today included. Only for the period
@@ -151,8 +185,8 @@ async function DashboardWidgets({
       <ExpenseSummaryCard
         className="col-span-12 md:col-span-6 xl:col-span-5"
         spent={spent}
-        balance={balance}
-        balanceLabel={wallet ? `${wallet.name} balance` : "total balance"}
+        available={available}
+        availableLabel={wallet ? `in ${wallet.name}` : "across all wallets"}
         averagePerDay={averagePerDay}
         spendingDays={spendingDays}
         dailyBudget={dailyBudget}
