@@ -4,7 +4,7 @@ import { DonutChart } from "@/components/ui/DonutChart";
 import { cn } from "@/lib/cn";
 import { formatPercent, formatRupiah } from "@/lib/formats";
 import type { GroupShare } from "@/types/summary";
-import type { ExpenseGroup } from "@/types/transaction";
+import type { ExpenseGroup } from "@/types/category";
 
 /** One hue for the card; groups differ by opacity. */
 const SHADES: Record<ExpenseGroup, { swatch: string; stroke: string }> = {

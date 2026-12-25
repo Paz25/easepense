@@ -7,11 +7,8 @@ import { quickAddTransaction } from "@/app/(app)/transactions/actions";
 import { CategoryIcon } from "@/components/transactions/CategoryIcon";
 import { Select, type SelectOption } from "@/components/ui/Select";
 import { parseQuickAdd } from "@/lib/quickAdd";
-import {
-  EXPENSE_CATEGORIES,
-  INCOME_CATEGORIES,
-  type TransactionType,
-} from "@/types/transaction";
+import type { Category } from "@/types/category";
+import type { TransactionType } from "@/types/transaction";
 import type { Wallet } from "@/types/wallet";
 
 const TYPE_OPTIONS: SelectOption[] = [
@@ -20,11 +17,10 @@ const TYPE_OPTIONS: SelectOption[] = [
   { value: "transfer", label: "Transfer" },
 ];
 
-/** Category lists per type; transfers have none. */
-const CATEGORIES = { expense: EXPENSE_CATEGORIES, income: INCOME_CATEGORIES };
-
 type Props = {
   wallets: Wallet[];
+  /** Every category, both types; the dropdown shows those of the chosen type. */
+  categories: Category[];
   /** Opens the side panel for a detailed new transaction. */
   detailsHref: string;
 };
@@ -35,9 +31,13 @@ type Props = {
  * to save it, dated now, with the chosen type and category. Both stay chosen
  * for the next entry.
  */
-export function QuickAdd({ wallets, detailsHref }: Props) {
+export function QuickAdd({ wallets, categories, detailsHref }: Props) {
   const [type, setType] = useState<TransactionType>("expense");
-  const [category, setCategory] = useState<string>(EXPENSE_CATEGORIES[0]);
+  /** Categories of a type, in the user's order. */
+  const ofType = (t: TransactionType) => categories.filter((c) => c.type === t);
+  // The chosen category's id; "" when the user has none of this type (the
+  // server then answers "Pick a category.").
+  const [category, setCategory] = useState(ofType("expense")[0]?.id ?? "");
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [saving, startSave] = useTransition();
@@ -46,7 +46,7 @@ export function QuickAdd({ wallets, detailsHref }: Props) {
   function changeType(next: string) {
     const t = next as TransactionType; // TYPE_OPTIONS only offers these
     setType(t);
-    if (t !== "transfer") setCategory(CATEGORIES[t][0]);
+    if (t !== "transfer") setCategory(ofType(t)[0]?.id ?? "");
     setError(null);
   }
 
@@ -70,7 +70,7 @@ export function QuickAdd({ wallets, detailsHref }: Props) {
       formData.set("toWalletId", parsed.walletIds[1]);
     } else {
       formData.set("walletId", parsed.walletIds[0]);
-      formData.set("category", category);
+      formData.set("categoryId", category);
     }
 
     startSave(async () => {
@@ -122,9 +122,9 @@ export function QuickAdd({ wallets, detailsHref }: Props) {
               key={type}
               aria-label="Category"
               placement="top"
-              options={CATEGORIES[type].map((c) => ({
-                value: c,
-                label: c,
+              options={ofType(type).map((c) => ({
+                value: c.id,
+                label: c.name,
                 icon: (
                   <CategoryIcon
                     category={c}

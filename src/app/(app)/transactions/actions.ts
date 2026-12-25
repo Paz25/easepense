@@ -9,14 +9,9 @@ import {
   deleteTransaction as removeTransaction,
   updateTransaction,
 } from "@/lib/data/transactions";
+import { listCategories } from "@/lib/data/categories";
 import { listWallets } from "@/lib/data/wallets";
-import {
-  EXPENSE_CATEGORIES,
-  INCOME_CATEGORIES,
-  type ExpenseCategory,
-  type IncomeCategory,
-  type TransactionInput,
-} from "@/types/transaction";
+import type { TransactionInput } from "@/types/transaction";
 
 /** Error message per form field name; `form` is for errors not tied to a field. */
 export type FormState = { errors: Record<string, string> };
@@ -95,7 +90,11 @@ async function parseForm(
   if (!isISODate(base.date)) errors.date = "Pick a valid date.";
   if (!TIME.test(base.time)) errors.time = "Pick a valid time.";
 
-  const walletIds = new Set((await listWallets()).map((w) => w.id));
+  const [wallets, categories] = await Promise.all([
+    listWallets(),
+    listCategories(),
+  ]);
+  const walletIds = new Set(wallets.map((w) => w.id));
 
   if (type === "transfer") {
     const fromWalletId = text("fromWalletId");
@@ -110,17 +109,13 @@ async function parseForm(
   }
 
   const walletId = text("walletId");
-  const category = text("category");
-  const categories: readonly string[] =
-    type === "income" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+  const categoryId = text("categoryId");
   if (!walletIds.has(walletId)) errors.walletId = "Pick a wallet.";
-  if (!categories.includes(category)) errors.category = "Pick a category.";
+  // One of the user's categories, of this type (the database checks too).
+  if (!categories.some((c) => c.id === categoryId && c.type === type)) {
+    errors.categoryId = "Pick a category.";
+  }
   if (Object.keys(errors).length > 0) return { errors };
 
-  return {
-    input:
-      type === "income"
-        ? { ...base, type, walletId, category: category as IncomeCategory }
-        : { ...base, type, walletId, category: category as ExpenseCategory },
-  };
+  return { input: { ...base, type, walletId, categoryId } };
 }

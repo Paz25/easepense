@@ -1,11 +1,14 @@
 import type { Period } from "@/types/cycle";
 import type {
-  ExpenseCategory,
-  IncomeCategory,
   Transaction,
   TransactionInput,
   TransactionType,
 } from "@/types/transaction";
+import {
+  CATEGORY_COLUMNS,
+  toCategory,
+  type CategoryRow,
+} from "@/lib/data/categories";
 import { createClient, isUuid } from "@/lib/supabase";
 
 /** Optional narrowing for `listTransactions`; a missing field means "any". */
@@ -13,8 +16,8 @@ export type TransactionFilter = {
   type?: TransactionType;
   /** Matches income/expense on that wallet, and transfers from or to it. */
   walletId?: string;
-  /** Transfers have no category (null), so they never match one. */
-  category?: ExpenseCategory | IncomeCategory;
+  /** A category id. Transfers have no category (null), so they never match. */
+  categoryId?: string;
 };
 
 /** A `transactions` row as Supabase returns it. */
@@ -28,12 +31,20 @@ type Row = {
   note: string | null;
   image_url: string | null;
   wallet_id: string | null;
-  category: string | null;
+  category_id: string | null;
+  /** Joined through `category_id` (see SELECT); null for transfers. */
+  category: CategoryRow | null;
   from_wallet_id: string | null;
   to_wallet_id: string | null;
   created_at: string;
   deleted_at: string | null;
 };
+
+/**
+ * Every column plus the category it points at, joined in the same query
+ * (PostgREST follows the `category_id` foreign key).
+ */
+const SELECT = `*, category:categories(${CATEGORY_COLUMNS})`;
 
 /** Database row → app type. The table's check constraint guarantees the `!`s. */
 function toTransaction(r: Row): Transaction {
@@ -56,19 +67,12 @@ function toTransaction(r: Row): Transaction {
       toWalletId: r.to_wallet_id!,
     };
   }
-  if (r.type === "income") {
-    return {
-      ...base,
-      type: "income",
-      walletId: r.wallet_id!,
-      category: r.category as IncomeCategory,
-    };
-  }
   return {
     ...base,
-    type: "expense",
+    type: r.type,
     walletId: r.wallet_id!,
-    category: r.category as ExpenseCategory,
+    categoryId: r.category_id!,
+    category: toCategory(r.category!),
   };
 }
 
@@ -87,7 +91,7 @@ function toRow(input: TransactionInput) {
     note: input.note ?? null,
     image_url: input.imageUrl ?? null,
     wallet_id: transfer ? null : input.walletId,
-    category: transfer ? null : input.category,
+    category_id: transfer ? null : input.categoryId,
     from_wallet_id: transfer ? input.fromWalletId : null,
     to_wallet_id: transfer ? input.toWalletId : null,
   };
@@ -107,16 +111,17 @@ export async function listTransactions(
   filter: TransactionFilter = {},
 ): Promise<Transaction[]> {
   if (filter.walletId && !isUuid(filter.walletId)) return [];
+  if (filter.categoryId && !isUuid(filter.categoryId)) return [];
   const supabase = await createClient();
   let query = supabase
     .from("transactions")
-    .select("*")
+    .select(SELECT)
     .is("deleted_at", null)
     .gte("date", period.startDate)
     .lte("date", period.endDate);
   if (filter.type) query = query.eq("type", filter.type);
   if (filter.walletId) query = query.or(usesWallet(filter.walletId));
-  if (filter.category) query = query.eq("category", filter.category);
+  if (filter.categoryId) query = query.eq("category_id", filter.categoryId);
 
   const { data, error } = await query
     .order("date", { ascending: false })
@@ -149,7 +154,7 @@ export async function getTransaction(
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("transactions")
-    .select("*")
+    .select(SELECT)
     .eq("id", id)
     .is("deleted_at", null)
     .maybeSingle();
@@ -164,7 +169,7 @@ export async function createTransaction(
   const { data, error } = await supabase
     .from("transactions")
     .insert(toRow(input))
-    .select()
+    .select(SELECT)
     .single();
   if (error) throw error;
   return toTransaction(data as Row);
@@ -185,7 +190,7 @@ export async function updateTransaction(
     .update(toRow(input))
     .eq("id", id)
     .is("deleted_at", null)
-    .select()
+    .select(SELECT)
     .maybeSingle();
   if (error) throw error;
   return data ? toTransaction(data as Row) : undefined;

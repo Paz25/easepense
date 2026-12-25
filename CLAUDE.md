@@ -18,7 +18,7 @@ budget by category, monthly cycle with a custom start date.
 
 ## Structure
 
-- `src/app/(app)/`: pages requiring login (dashboard, transactions, wallets, reports); a page's server actions sit next to it in `actions.ts`
+- `src/app/(app)/`: pages requiring login (dashboard, transactions, wallets, reports); a page's server actions sit next to it in `actions.ts`. The wallets page also manages categories (per type, stored in the `categories` table; transactions point at one by `category_id`)
 - `src/app/(auth)/login/`, `src/app/(auth)/register/`: public auth pages; `src/proxy.ts` sends logged-out users here
 - `supabase/migrations/`: the database schema (tables, `wallet_summaries` view, RLS); every schema change is a new file here
 - `src/components/ui/`: basic components (Button, Card, Badge), each type of components should be put on specified folder
@@ -90,7 +90,7 @@ Avoid Tailwind palette colors (`slate-*`, `gray-*`, `red-*`). Use `panel` / `fg`
 | State                              | Class                                                                                          |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------- |
 | Selected (chip, segment)           | `bg-fg text-panel`                                                                           |
-| Focus (every interactive)          | `focus-ring`; on dark surfaces `focus-ring-rail`; on a wrapper around a text field `focus-ring-within` (utilities in `globals.css`)            |
+| Focus (every interactive)          | `focus-ring`; on dark surfaces `focus-ring-rail`; on a wrapper around a text field `focus-ring-within` (utilities in `globals.css`); on a swatch wrapping a hidden radio (icon / colour pickers) `has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-fg/50`, selected `ring-2 ring-fg ring-offset-2 ring-offset-panel`            |
 | Disabled                           | `disabled:opacity-50`                                                                        |
 | Not built yet (placeholder)        | `aria-disabled="true" cursor-not-allowed text-muted`, no hover                               |
 | Error text / destructive           | `text-danger-strong`, hover `hover:bg-danger-subtle`                                       |
@@ -161,6 +161,7 @@ Plus Jakarta Sans (`font-sans`). Weights: `font-semibold` for controls and label
 | ---------------------- | ------------------------------------------------------------------------------ |
 | Page title             | `text-title font-extrabold`                                                  |
 | Page subtitle          | `text-sm text-muted`                                                         |
+| Page section title     | `text-xl font-bold` (e.g. "Categories" on the wallets page)                  |
 | Dialog title           | `text-xl font-bold`                                                          |
 | Card title             | `font-bold` (16px)                                                           |
 | Hero amount            | `text-hero font-extrabold` (36px, tight leading and tracking built in)       |
@@ -185,7 +186,7 @@ Reuse these before writing new markup.
 | Control (button)    | `h-12 rounded-full bg-subtle px-4 text-sm font-semibold hover:bg-subtle-hover transition-colors`                                                                                                                                                                                                                                               |
 | Text input          | `INPUT_CLASS` from `ui/Field.tsx`, `text-sm` (not semibold); textarea `rounded-3xl p-4`. Money: `AmountInput` from `ui/AmountInput.tsx` (shows `2.500.000`, submits the plain number; `allowNegative` for balances) |
 | Form field          | `Field` from `ui/Field.tsx`: label, control, then `error` (danger) or `hint` (muted)                                                                                                                                                                                                                                                     |
-| Dropdown            | `Select` from `ui/Select.tsx` (`placement="top"` near the screen bottom); never a native `<select>`. `searchable` for long lists in forms (wallets, categories): type to filter, Enter picks the top match |
+| Dropdown            | `Select` from `ui/Select.tsx` (`placement="top"` near the screen bottom, `align="end"` for the last control in a row so the list opens leftwards); never a native `<select>`. `searchable` for long lists in forms (wallets, categories): type to filter, Enter picks the top match |
 | URL filter dropdown | `FilterSelect` from `ui/FilterSelect.tsx` (writes `?param=`, keeps other params); `h-9` in filter rows, `h-12 w-full sm:w-auto` in a page header                                                                                                                                                                                       |
 | Filter chip         | `h-9 rounded-full px-4 text-sm font-semibold`, idle `bg-subtle`, selected `bg-fg text-panel`                                                                                                                                                                                                                                               |
 | Segmented control   | `SegmentedControl` from `ui/SegmentedControl.tsx`                                                                                                                                                                                                                                                                                            |

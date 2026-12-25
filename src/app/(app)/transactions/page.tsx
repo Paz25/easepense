@@ -8,17 +8,12 @@ import { TransactionList } from "@/components/transactions/TransactionList";
 import { TransactionPanelFromUrl } from "@/components/transactions/TransactionPanel";
 import { TypeFilter } from "@/components/transactions/TypeFilter";
 import { getPeriod, periodFromParams, timeIn, todayIn } from "@/lib/cycle";
+import { listCategories } from "@/lib/data/categories";
 import { getTransaction, listTransactions } from "@/lib/data/transactions";
 import { listWallets } from "@/lib/data/wallets";
 import { CYCLE_RULE, TIME_ZONE } from "@/lib/settings";
 import { getSavedPeriod } from "@/lib/data/settings";
-import {
-  EXPENSE_CATEGORIES,
-  INCOME_CATEGORIES,
-  TRANSACTION_TYPES,
-  type ExpenseCategory,
-  type IncomeCategory,
-} from "@/types/transaction";
+import { TRANSACTION_TYPES } from "@/types/transaction";
 
 type Params = Record<string, string | string[] | undefined>;
 type SearchParams = Promise<Params>;
@@ -109,33 +104,41 @@ async function TransactionsContent({
   const type = TRANSACTION_TYPES.find((t) => t === params.type);
   const walletParam =
     typeof params.wallet === "string" ? params.wallet : undefined;
-  // Categories that fit the chosen type; all of them (deduplicated) for "All".
-  const categories: readonly (ExpenseCategory | IncomeCategory)[] =
-    type === "income"
-      ? INCOME_CATEGORIES
-      : type === "expense"
-        ? EXPENSE_CATEGORIES
-        : type === "transfer"
-          ? []
-          : [...new Set([...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES])];
-  const category = categories.find((c) => c === params.category);
+  const categoryParam =
+    typeof params.category === "string" ? params.category : undefined;
 
-  // One round trip: the list is filtered by the URL's wallet before we know
-  // that wallet exists.
+  // One round trip: the list is filtered by the URL's wallet and category
+  // before we know they exist.
   // `linked`: only matters on a direct visit to `?edit=<id>`; clicks on a row
   // open the panel in the browser without coming back here.
-  const [wallets, filtered, linked] = await Promise.all([
+  const [wallets, allCategories, filtered, linked] = await Promise.all([
     listWallets(),
-    listTransactions(period, { type, walletId: walletParam, category }),
+    listCategories(),
+    listTransactions(period, {
+      type,
+      walletId: walletParam,
+      categoryId: categoryParam,
+    }),
     editId ? getTransaction(editId) : undefined,
   ]);
+  // Categories that fit the chosen type (transfers have none); all for "All".
+  const categories = allCategories.filter((c) =>
+    type ? c.type === type : true,
+  );
   const walletId = wallets.find((w) => w.id === walletParam)?.id;
-  // An unknown wallet (e.g. deleted) shows all wallets; only that rare stale
-  // link costs a second query.
+  const categoryId = categories.find((c) => c.id === categoryParam)?.id;
+  // An unknown wallet or category (e.g. deleted, or an old name-based link)
+  // drops that filter; only that rare stale link costs a second query.
   const transactions =
-    walletParam && !walletId
-      ? await listTransactions(period, { type, category })
+    (walletParam && !walletId) || (categoryParam && !categoryId)
+      ? await listTransactions(period, { type, walletId, categoryId })
       : filtered;
+  // With "All" types, a name used by both (e.g. "Account Transfer") would
+  // show twice in the filter; those get their type added.
+  const nameCount = new Map<string, number>();
+  for (const c of categories) {
+    nameCount.set(c.name, (nameCount.get(c.name) ?? 0) + 1);
+  }
 
   return (
     <>
@@ -159,11 +162,16 @@ async function TransactionsContent({
             <FilterSelect
               param="category"
               label="Filter by category"
+              // Last control in the row: open towards the left.
+              align="end"
               allLabel="All categories"
-              value={category}
+              value={categoryId}
               options={categories.map((c) => ({
-                value: c,
-                label: c,
+                value: c.id,
+                label:
+                  (nameCount.get(c.name) ?? 0) > 1
+                    ? `${c.name} (${c.type})`
+                    : c.name,
                 icon: (
                   <CategoryIcon
                     category={c}
@@ -182,12 +190,14 @@ async function TransactionsContent({
       />
       <QuickAdd
         wallets={wallets}
+        categories={allCategories}
         detailsHref={transactionsHref(params, { new: "1" })}
       />
       <TransactionPanelFromUrl
         transactions={transactions}
         linked={linked}
         wallets={wallets}
+        categories={allCategories}
         now={{ date: today, time: timeIn(TIME_ZONE) }}
         returnTo={transactionsHref(params)}
       />

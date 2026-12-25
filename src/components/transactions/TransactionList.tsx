@@ -68,7 +68,7 @@ export function TransactionList({ transactions, wallets, editHref }: Props) {
                         {t.time} ·{" "}
                         {t.type === "transfer"
                           ? `${walletName.get(t.fromWalletId)} → ${walletName.get(t.toWalletId)}`
-                          : `${t.category} · ${walletName.get(t.walletId)}`}
+                          : `${t.category.name} · ${walletName.get(t.walletId)}`}
                       </span>
                     </div>
                     <span

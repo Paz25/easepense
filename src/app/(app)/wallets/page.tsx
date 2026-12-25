@@ -2,15 +2,19 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { Plus } from "lucide-react";
 import { PanelLink } from "@/components/ui/PanelLink";
+import { CategoryList } from "@/components/wallets/CategoryList";
+import { CategoryPanelFromUrl } from "@/components/wallets/CategoryPanel";
 import { WalletCard } from "@/components/wallets/WalletCard";
 import { WalletPanelFromUrl } from "@/components/wallets/WalletPanel";
 import { cn } from "@/lib/cn";
+import { listCategorySummaries } from "@/lib/data/categories";
 import { listWalletSummaries } from "@/lib/data/wallets";
 import { formatRupiah } from "@/lib/formats";
 
 /**
- * `?new=1` opens the panel empty, `?edit=<id>` opens it on that wallet; both
- * are read in the browser by `WalletPanelFromUrl`.
+ * Wallets, then the user's categories (this page manages both). Wallet panel:
+ * `?new=1` / `?edit=<id>`; category panel: `?newCategory=<type>` /
+ * `?editCategory=<id>`. Both are read in the browser by their `…FromUrl`.
  */
 export default function WalletsPage() {
   return (
@@ -37,7 +41,10 @@ async function WalletsContent() {
   // Balances change with every transaction: always read fresh data.
   await connection();
 
-  const wallets = await listWalletSummaries();
+  const [wallets, categories] = await Promise.all([
+    listWalletSummaries(),
+    listCategorySummaries(),
+  ]);
   const total = wallets.reduce((sum, w) => sum + w.balance, 0);
 
   return (
@@ -67,8 +74,14 @@ async function WalletsContent() {
         ))}
       </ul>
 
+      <CategoryList categories={categories} />
+
       <WalletPanelFromUrl
         wallets={wallets}
+        returnTo="/wallets"
+      />
+      <CategoryPanelFromUrl
+        categories={categories}
         returnTo="/wallets"
       />
     </>

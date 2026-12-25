@@ -15,6 +15,8 @@ type Props = {
   value?: string;
   /** Size and font of the trigger; compact (`h-9`) for filter rows. */
   className?: string;
+  /** "end" for the last control in a row, so the list doesn't overflow it. */
+  align?: "start" | "end";
 };
 
 /**
@@ -28,6 +30,7 @@ export function FilterSelect({
   options,
   value,
   className = "h-9 font-semibold",
+  align,
 }: Props) {
   const router = useRouter();
   const pathname = usePathname();
@@ -51,6 +54,7 @@ export function FilterSelect({
       onChange={onChange}
       options={[{ value: "", label: allLabel }, ...options]}
       className={className}
+      align={align}
     />
   );
 }
