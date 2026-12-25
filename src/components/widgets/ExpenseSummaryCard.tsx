@@ -1,6 +1,6 @@
 import { ArrowDownRight } from "lucide-react";
 import { Card } from "@/components/ui/Card";
-import { ProgressBar } from "@/components/ui/ProgressBar";
+import { StackedBar } from "@/components/ui/StackedBar";
 import { cn } from "@/lib/cn";
 import { formatPercent, formatRupiah } from "@/lib/formats";
 
@@ -24,6 +24,11 @@ type Props = {
    * balance left". Leave out when the period doesn't contain today.
    */
   dailyBudget?: { amount: number; days: number };
+  /**
+   * Moved out to the user's other wallets in the period; not spending. Only
+   * when one wallet is selected (across all wallets transfers cancel out).
+   */
+  transferOut?: number;
   className: string;
 };
 
@@ -34,12 +39,27 @@ export function ExpenseSummaryCard({
   averagePerDay,
   spendingDays,
   dailyBudget,
+  transferOut = 0,
   className,
 }: Props) {
-  // Spending as a share of the money available; with nothing available, any
-  // spending fills the bar.
-  const spentPercent =
-    available > 0 ? (spent / available) * 100 : spent > 0 ? 100 : 0;
+  // Bar segments and legend rows, in the same order. "Transfer out" only when
+  // the selected wallet sent some; it gets the faintest shade, like
+  // "Transfer in" on the Money In card.
+  const legend = [
+    { label: "Expenses", amount: spent, shade: "bg-orange-strong" },
+    ...(transferOut > 0
+      ? [
+          {
+            label: "Transfer out",
+            amount: transferOut,
+            shade: "bg-orange-strong/30",
+          },
+        ]
+      : []),
+  ];
+  // Shares are of the money available; the empty track at the end is what's
+  // left. With nothing available, whatever left fills the bar instead.
+  const base = available > 0 ? available : spent + transferOut;
 
   return (
     <Card
@@ -67,10 +87,6 @@ export function ExpenseSummaryCard({
           {available > 0 ? (
             <>
               <strong className="text-fg tabular-nums">
-                {formatPercent(spentPercent)}
-              </strong>{" "}
-              of the{" "}
-              <strong className="text-fg tabular-nums">
                 {formatRupiah(available)}
               </strong>{" "}
               available {availableLabel}
@@ -79,12 +95,45 @@ export function ExpenseSummaryCard({
             "No money available this period"
           )}
         </p>
-        <ProgressBar
-          value={spentPercent}
-          label={`Spending is ${formatPercent(spentPercent)} of the ${formatRupiah(available)} available ${availableLabel}`}
-          fillClassName="bg-orange-strong"
-          trackClassName="bg-panel"
-        />
+        <div className="flex flex-col gap-3">
+          <StackedBar
+            label={`Of the ${formatRupiah(available)} available ${availableLabel}: ${legend
+              .map((r) => `${r.label.toLowerCase()} ${formatRupiah(r.amount)}`)
+              .join(", ")}`}
+            segments={legend.map((r) => ({
+              key: r.label,
+              share: base > 0 ? r.amount / base : 0,
+              className: r.shade,
+            }))}
+          />
+          <ul className="flex flex-col gap-2.5">
+            {legend.map((r) => (
+              <li
+                key={r.label}
+                className="flex items-center justify-between gap-2 text-body"
+              >
+                <span className="flex items-center gap-2 text-ink">
+                  <span
+                    aria-hidden="true"
+                    className={cn("size-2.5 shrink-0 rounded-[2px]", r.shade)}
+                  />
+                  {r.label}
+                </span>
+                <span className="flex items-center gap-2 tabular-nums">
+                  <span className="font-semibold">
+                    {formatRupiah(r.amount)}
+                  </span>
+                  {/* Share of the money available; none without any. */}
+                  <span className="w-9 text-right text-ink">
+                    {available > 0
+                      ? formatPercent((r.amount / available) * 100)
+                      : "–"}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
         {dailyBudget && (
           <p className="text-xs text-ink">
             {dailyBudget.amount > 0 ? (

@@ -190,12 +190,14 @@ async function DashboardWidgets({
         averagePerDay={averagePerDay}
         spendingDays={spendingDays}
         dailyBudget={dailyBudget}
+        transferOut={wallet ? transferOut : undefined}
       />
 
       <IncomeSummaryCard
         className="col-span-12 md:col-span-6 xl:col-span-4"
         income={income}
         incomeByCategory={incomeByCategory}
+        transferIn={wallet ? transferIn : undefined}
       />
 
       <NetFlowCard
