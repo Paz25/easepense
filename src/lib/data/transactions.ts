@@ -97,6 +97,38 @@ function toRow(input: TransactionInput) {
   };
 }
 
+/** Form field per foreign key, for `InvalidReferenceError`. */
+const FIELD_OF_KEY = {
+  transactions_wallet_fkey: "walletId",
+  transactions_from_wallet_fkey: "fromWalletId",
+  transactions_to_wallet_fkey: "toWalletId",
+  transactions_category_fkey: "categoryId",
+} as const;
+
+/**
+ * Thrown by create/update when a wallet or category id isn't one of the
+ * user's (or not of the transaction's type): the database's foreign keys
+ * check that, so the action needn't read the lists first. `field` is the form
+ * field to show the error on.
+ */
+export class InvalidReferenceError extends Error {
+  constructor(readonly field: (typeof FIELD_OF_KEY)[keyof typeof FIELD_OF_KEY]) {
+    super(`Invalid ${field}`);
+  }
+}
+
+/**
+ * Turns a foreign key violation (Postgres 23503, the constraint's name in the
+ * message) into an `InvalidReferenceError`; any other error is returned as is.
+ */
+function referenceError(error: { code: string; message: string }) {
+  if (error.code !== "23503") return error;
+  const key = Object.keys(FIELD_OF_KEY).find((k) =>
+    error.message.includes(`"${k}"`),
+  ) as keyof typeof FIELD_OF_KEY | undefined;
+  return key ? new InvalidReferenceError(FIELD_OF_KEY[key]) : error;
+}
+
 /** PostgREST filter: the wallet is the transaction's wallet or either end of a transfer. */
 const usesWallet = (id: string) =>
   `wallet_id.eq.${id},from_wallet_id.eq.${id},to_wallet_id.eq.${id}`;
@@ -171,7 +203,7 @@ export async function createTransaction(
     .insert(toRow(input))
     .select(SELECT)
     .single();
-  if (error) throw error;
+  if (error) throw referenceError(error);
   return toTransaction(data as Row);
 }
 
@@ -192,7 +224,7 @@ export async function updateTransaction(
     .is("deleted_at", null)
     .select(SELECT)
     .maybeSingle();
-  if (error) throw error;
+  if (error) throw referenceError(error);
   return data ? toTransaction(data as Row) : undefined;
 }
 

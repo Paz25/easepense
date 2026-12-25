@@ -3,9 +3,8 @@ import { connection } from "next/server";
 import DateFilter from "@/components/dashboard/DateFilter";
 import { CategoryIcon } from "@/components/transactions/CategoryIcon";
 import { FilterSelect } from "@/components/ui/FilterSelect";
-import { QuickAdd } from "@/components/transactions/QuickAdd";
-import { TransactionList } from "@/components/transactions/TransactionList";
 import { TransactionPanelFromUrl } from "@/components/transactions/TransactionPanel";
+import { TransactionsView } from "@/components/transactions/TransactionsView";
 import { TypeFilter } from "@/components/transactions/TypeFilter";
 import { getPeriod, periodFromParams, timeIn, todayIn } from "@/lib/cycle";
 import { listCategories } from "@/lib/data/categories";
@@ -183,14 +182,13 @@ async function TransactionsContent({
           )}
         </div>
       </div>
-      <TransactionList
+      <TransactionsView
         transactions={transactions}
         wallets={wallets}
-        editHref={(id) => transactionsHref(params, { edit: id })}
-      />
-      <QuickAdd
-        wallets={wallets}
         categories={allCategories}
+        period={period}
+        filter={{ type, walletId, categoryId }}
+        listHref={transactionsHref(params)}
         detailsHref={transactionsHref(params, { new: "1" })}
       />
       <TransactionPanelFromUrl
@@ -205,15 +203,45 @@ async function TransactionsContent({
   );
 }
 
+/**
+ * Same blocks as `TransactionsContent`: the filter row (type chips, wallet
+ * and category dropdowns), then day groups with a header and rows.
+ */
 function ListFallback() {
   return (
-    <div className="flex flex-col gap-2">
-      {Array.from({ length: 5 }, (_, i) => (
-        <div
-          key={i}
-          className="h-[72px] animate-pulse rounded-3xl bg-subtle"
-        />
-      ))}
-    </div>
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap gap-2">
+          {/* All, Expense, Income, Transfer */}
+          {["w-14", "w-24", "w-20", "w-24"].map((width, i) => (
+            <div
+              key={i}
+              className={`h-9 ${width} animate-pulse rounded-full bg-subtle`}
+            />
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="h-9 w-32 animate-pulse rounded-full bg-subtle" />
+          <div className="h-9 w-40 animate-pulse rounded-full bg-subtle" />
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-6">
+        {[3, 2].map((rows, day) => (
+          <div
+            key={day}
+            className="flex flex-col gap-2"
+          >
+            <div className="mx-4 h-5 w-32 animate-pulse rounded-full bg-subtle" />
+            {Array.from({ length: rows }, (_, i) => (
+              <div
+                key={i}
+                className="h-[72px] animate-pulse rounded-3xl bg-subtle"
+              />
+            ))}
+          </div>
+        ))}
+      </div>
+    </>
   );
 }

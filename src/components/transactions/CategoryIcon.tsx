@@ -26,6 +26,11 @@ import {
   TrendingUp,
   UtensilsCrossed,
   Zap,
+  Wallet,
+  CreditCard,
+  Smartphone,
+  Coins,
+  CircleDollarSign,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -74,12 +79,20 @@ const ICONS: Record<CategoryIconName, LucideIcon> = {
   "trending-up": TrendingUp,
   "hand-coins": HandCoins,
   "rotate-ccw": RotateCcw,
+  wallet: Wallet,
+  "credit-card": CreditCard,
+  smartphone: Smartphone,
+  coins: Coins,
   percent: Percent,
-  "hat-glasses": HatGlasses
+  "hat-glasses": HatGlasses,
+  "circle-dollar-sign": CircleDollarSign,
 };
 
 type Props = {
-  /** Its icon and colour; leave out for a transfer, which has no category. */
+  /**
+   * Its icon and colour (a category's, or a wallet's: same keys); leave out
+   * for a transfer, which has no category.
+   */
   category?: Pick<Category, "icon" | "color">;
   /** 28px circle for dropdowns instead of 40px for list rows. */
   small?: boolean;

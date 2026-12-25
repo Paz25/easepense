@@ -1,33 +1,19 @@
 "use client";
 
-import { useId, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useSearchParams } from "next/navigation";
-import { CategoryIcon } from "@/components/transactions/CategoryIcon";
 import { Field, INPUT_CLASS } from "@/components/ui/Field";
+import { IconColorPicker } from "@/components/ui/IconColorPicker";
 import { Select } from "@/components/ui/Select";
 import { SidePanel, type PanelControls } from "@/components/ui/SidePanel";
-import { cn } from "@/lib/cn";
 import { deleteCategory, saveCategory } from "@/app/(app)/wallets/actions";
 import type { FormState } from "@/app/(app)/transactions/actions";
 import {
-  CATEGORY_COLORS,
-  CATEGORY_ICONS,
   CATEGORY_TYPES,
   EXPENSE_GROUPS,
-  type CategoryColor,
-  type CategoryIconName,
   type CategorySummary,
   type CategoryType,
 } from "@/types/category";
-
-/** The selected swatch: a ring, set off from it by the panel's colour. */
-const SELECTED = "ring-2 ring-fg ring-offset-2 ring-offset-panel";
-/**
- * Keyboard focus on a swatch's hidden radio, drawn on the swatch: the same
- * outline as `focus-ring`, pushed out past the selection ring.
- */
-const FOCUS =
-  "has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-fg/50";
 
 type Props = {
   /** The category being edited; leave out to create a new one. */
@@ -75,12 +61,6 @@ export function CategoryPanel({ category: c, type, returnTo }: Props) {
   const [pending, startPending] = useTransition();
   const [errors, setErrors] = useState<FormState["errors"]>({});
   const [confirmDelete, setConfirmDelete] = useState(false);
-  // The chosen look. Kept here, not just in the form, so each picker can
-  // preview the other's choice (icons in the chosen colour and back).
-  const [icon, setIcon] = useState<CategoryIconName>(c?.icon ?? "ellipsis");
-  const [color, setColor] = useState<CategoryColor>(c?.color ?? "gray");
-  const iconLabelId = useId();
-  const colorLabelId = useId();
   // Only an unused category may be deleted (the server checks again); the
   // last one of its type is refused by the server.
   const canDelete = c !== undefined && !c.used;
@@ -162,84 +142,11 @@ export function CategoryPanel({ category: c, type, returnTo }: Props) {
             </Field>
           )}
 
-          {/* Radio groups, not `Field`: a <label> can't hold several controls. */}
-          <div className="flex flex-col gap-2">
-            <span
-              id={iconLabelId}
-              className="text-sm font-semibold"
-            >
-              Icon
-            </span>
-            <div
-              role="radiogroup"
-              aria-labelledby={iconLabelId}
-              className="flex flex-wrap gap-2"
-            >
-              {CATEGORY_ICONS.map((i) => (
-                <label
-                  key={i}
-                  className={cn(
-                    "cursor-pointer rounded-full",
-                    FOCUS,
-                    i === icon && SELECTED,
-                  )}
-                >
-                  <input
-                    type="radio"
-                    name="icon"
-                    value={i}
-                    checked={i === icon}
-                    onChange={() => setIcon(i)}
-                    aria-label={i.replaceAll("-", " ")}
-                    className="sr-only"
-                  />
-                  <CategoryIcon category={{ icon: i, color }} />
-                </label>
-              ))}
-            </div>
-            {errors.icon && (
-              <span className="text-xs text-danger-strong">{errors.icon}</span>
-            )}
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <span
-              id={colorLabelId}
-              className="text-sm font-semibold"
-            >
-              Colour
-            </span>
-            <div
-              role="radiogroup"
-              aria-labelledby={colorLabelId}
-              className="flex flex-wrap gap-2"
-            >
-              {CATEGORY_COLORS.map((col) => (
-                <label
-                  key={col}
-                  className={cn(
-                    "cursor-pointer rounded-full",
-                    FOCUS,
-                    col === color && SELECTED,
-                  )}
-                >
-                  <input
-                    type="radio"
-                    name="color"
-                    value={col}
-                    checked={col === color}
-                    onChange={() => setColor(col)}
-                    aria-label={col}
-                    className="sr-only"
-                  />
-                  <CategoryIcon category={{ icon, color: col }} />
-                </label>
-              ))}
-            </div>
-            {errors.color && (
-              <span className="text-xs text-danger-strong">{errors.color}</span>
-            )}
-          </div>
+          <IconColorPicker
+            defaultIcon={c?.icon ?? "ellipsis"}
+            defaultColor={c?.color ?? "gray"}
+            errors={errors}
+          />
 
           {errors.form && (
             <p

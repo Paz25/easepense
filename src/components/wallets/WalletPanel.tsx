@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useSearchParams } from "next/navigation";
 import { AmountInput } from "@/components/ui/AmountInput";
 import { Field, INPUT_CLASS } from "@/components/ui/Field";
+import { IconColorPicker } from "@/components/ui/IconColorPicker";
 import { SidePanel, type PanelControls } from "@/components/ui/SidePanel";
 import { formatRupiah } from "@/lib/formats";
 import { deleteWallet, saveWallet } from "@/app/(app)/wallets/actions";
@@ -43,7 +44,7 @@ export function WalletPanelFromUrl({
   );
 }
 
-/** Side panel to add or edit a wallet (name, opening balance), or delete it. */
+/** Side panel to add or edit a wallet (name, opening balance, look), or delete it. */
 export function WalletPanel({ wallet: w, returnTo }: Props) {
   // One transition for both save and delete: either one disables the buttons.
   const [pending, startPending] = useTransition();
@@ -129,6 +130,12 @@ export function WalletPanel({ wallet: w, returnTo }: Props) {
               defaultValue={w?.openingBalance ?? 0}
             />
           </Field>
+
+          <IconColorPicker
+            defaultIcon={w?.icon ?? "wallet"}
+            defaultColor={w?.color ?? "gray"}
+            errors={errors}
+          />
 
           {errors.form && (
             <p

@@ -7,16 +7,24 @@ import { TIME_ZONE } from "@/lib/settings";
 import {
   createTransaction,
   deleteTransaction as removeTransaction,
+  InvalidReferenceError,
   updateTransaction,
 } from "@/lib/data/transactions";
-import { listCategories } from "@/lib/data/categories";
-import { listWallets } from "@/lib/data/wallets";
+import { isUuid } from "@/lib/supabase";
 import type { TransactionInput } from "@/types/transaction";
 
 /** Error message per form field name; `form` is for errors not tied to a field. */
 export type FormState = { errors: Record<string, string> };
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/** The message per id field, for the form check and the database's answer. */
+const PICK = {
+  walletId: "Pick a wallet.",
+  fromWalletId: "Pick a wallet.",
+  toWalletId: "Pick a wallet.",
+  categoryId: "Pick a category.",
+};
 
 /**
  * Creates (`id` = null) or updates a transaction. Returns no errors on
@@ -26,16 +34,24 @@ export async function saveTransaction(
   id: string | null,
   formData: FormData,
 ): Promise<FormState> {
-  const result = await parseForm(formData);
+  const result = parseForm(formData);
   if ("errors" in result) return result;
 
-  if (id) {
-    const updated = await updateTransaction(id, result.input);
-    if (!updated) {
-      return { errors: { form: "This transaction no longer exists." } };
+  try {
+    if (id) {
+      const updated = await updateTransaction(id, result.input);
+      if (!updated) {
+        return { errors: { form: "This transaction no longer exists." } };
+      }
+    } else {
+      await createTransaction(result.input);
     }
-  } else {
-    await createTransaction(result.input);
+  } catch (error) {
+    // A wallet or category that isn't the user's (e.g. deleted meanwhile).
+    if (error instanceof InvalidReferenceError) {
+      return { errors: { [error.field]: PICK[error.field] } };
+    }
+    throw error;
   }
 
   revalidatePath("/", "layout");
@@ -65,10 +81,14 @@ function safeReturn(path: string) {
   return path.startsWith("/transactions") ? path : "/transactions";
 }
 
-/** Reads and checks the submitted form: the input to save, or an error per field. */
-async function parseForm(
+/**
+ * Reads and checks the submitted form: the input to save, or an error per
+ * field. No database reads: whether the wallets and category are the user's
+ * (and the category of this type) is checked by the database on save.
+ */
+function parseForm(
   formData: FormData,
-): Promise<{ input: TransactionInput } | FormState> {
+): { input: TransactionInput } | FormState {
   const text = (key: string) => String(formData.get(key) ?? "").trim();
   const type = text("type");
   if (type !== "income" && type !== "expense" && type !== "transfer") {
@@ -90,17 +110,14 @@ async function parseForm(
   if (!isISODate(base.date)) errors.date = "Pick a valid date.";
   if (!TIME.test(base.time)) errors.time = "Pick a valid time.";
 
-  const [wallets, categories] = await Promise.all([
-    listWallets(),
-    listCategories(),
-  ]);
-  const walletIds = new Set(wallets.map((w) => w.id));
 
   if (type === "transfer") {
     const fromWalletId = text("fromWalletId");
     const toWalletId = text("toWalletId");
-    if (!walletIds.has(fromWalletId)) errors.fromWalletId = "Pick a wallet.";
-    if (!walletIds.has(toWalletId)) errors.toWalletId = "Pick a wallet.";
+    // Only the format here; anything that isn't a uuid would make the
+    // database error instead of answering "not yours".
+    if (!isUuid(fromWalletId)) errors.fromWalletId = PICK.fromWalletId;
+    if (!isUuid(toWalletId)) errors.toWalletId = PICK.toWalletId;
     else if (toWalletId === fromWalletId) {
       errors.toWalletId = "Pick a different wallet.";
     }
@@ -110,11 +127,8 @@ async function parseForm(
 
   const walletId = text("walletId");
   const categoryId = text("categoryId");
-  if (!walletIds.has(walletId)) errors.walletId = "Pick a wallet.";
-  // One of the user's categories, of this type (the database checks too).
-  if (!categories.some((c) => c.id === categoryId && c.type === type)) {
-    errors.categoryId = "Pick a category.";
-  }
+  if (!isUuid(walletId)) errors.walletId = PICK.walletId;
+  if (!isUuid(categoryId)) errors.categoryId = PICK.categoryId;
   if (Object.keys(errors).length > 0) return { errors };
 
   return { input: { ...base, type, walletId, categoryId } };

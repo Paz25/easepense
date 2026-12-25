@@ -35,6 +35,9 @@ export async function saveWallet(
   const opening = String(formData.get("openingBalance") ?? "").trim();
   // An empty field means the wallet started at zero.
   const openingBalance = opening === "" ? 0 : Number(opening);
+  // `find` turns the submitted text into the typed key, or undefined.
+  const icon = CATEGORY_ICONS.find((i) => i === formData.get("icon"));
+  const color = CATEGORY_COLORS.find((c) => c === formData.get("color"));
 
   const errors: Record<string, string> = {};
   if (!name) {
@@ -54,13 +57,16 @@ export async function saveWallet(
   if (!Number.isInteger(openingBalance)) {
     errors.openingBalance = "Enter a whole amount.";
   }
-  if (Object.keys(errors).length > 0) return { errors };
+  if (!icon) errors.icon = "Pick an icon.";
+  if (!color) errors.color = "Pick a colour.";
+  if (Object.keys(errors).length > 0 || !icon || !color) return { errors };
 
+  const input = { name, openingBalance, icon, color };
   if (id) {
-    const updated = await updateWallet(id, { name, openingBalance });
+    const updated = await updateWallet(id, input);
     if (!updated) return { errors: { form: "This wallet no longer exists." } };
   } else {
-    await createWallet({ name, openingBalance });
+    await createWallet(input);
   }
 
   // Wallet names show on the transactions page too (rows, filter, quick add).

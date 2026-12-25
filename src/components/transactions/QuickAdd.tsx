@@ -1,14 +1,16 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { startTransition, useState } from "react";
 import Link from "next/link";
 import { Camera, Plus } from "lucide-react";
 import { quickAddTransaction } from "@/app/(app)/transactions/actions";
 import { CategoryIcon } from "@/components/transactions/CategoryIcon";
 import { Select, type SelectOption } from "@/components/ui/Select";
+import { timeIn, todayIn } from "@/lib/cycle";
 import { parseQuickAdd } from "@/lib/quickAdd";
+import { TIME_ZONE } from "@/lib/settings";
 import type { Category } from "@/types/category";
-import type { TransactionType } from "@/types/transaction";
+import type { Transaction, TransactionType } from "@/types/transaction";
 import type { Wallet } from "@/types/wallet";
 
 const TYPE_OPTIONS: SelectOption[] = [
@@ -23,15 +25,26 @@ type Props = {
   categories: Category[];
   /** Opens the side panel for a detailed new transaction. */
   detailsHref: string;
+  /**
+   * Shows the entry in the list right away, before the server has saved it.
+   * Called inside a transition (useOptimistic needs one).
+   */
+  showPending: (t: Transaction) => void;
 };
 
 /**
  * Floating bar at the bottom of the main panel: type "<amount> <name>
  * <wallet>" (a transfer: "<amount> <name> <source> <target>") and press Enter
  * to save it, dated now, with the chosen type and category. Both stay chosen
- * for the next entry.
+ * for the next entry. The input clears at once and the row shows as pending,
+ * so the next entry can be typed while this one saves.
  */
-export function QuickAdd({ wallets, categories, detailsHref }: Props) {
+export function QuickAdd({
+  wallets,
+  categories,
+  detailsHref,
+  showPending,
+}: Props) {
   const [type, setType] = useState<TransactionType>("expense");
   /** Categories of a type, in the user's order. */
   const ofType = (t: TransactionType) => categories.filter((c) => c.type === t);
@@ -40,7 +53,6 @@ export function QuickAdd({ wallets, categories, detailsHref }: Props) {
   const [category, setCategory] = useState(ofType("expense")[0]?.id ?? "");
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [saving, startSave] = useTransition();
   const isTransfer = type === "transfer";
 
   function changeType(next: string) {
@@ -52,7 +64,6 @@ export function QuickAdd({ wallets, categories, detailsHref }: Props) {
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (saving) return;
     const parsed = parseQuickAdd(text, wallets, isTransfer ? 2 : 1);
     if ("error" in parsed) {
       setError(parsed.error);
@@ -73,14 +84,56 @@ export function QuickAdd({ wallets, categories, detailsHref }: Props) {
       formData.set("categoryId", category);
     }
 
-    startSave(async () => {
-      const result = await quickAddTransaction(formData);
-      const messages = Object.values(result.errors);
-      if (messages.length > 0) {
-        setError(messages[0]);
-      } else {
-        setText("");
-        setError(null);
+    // The row as the list will show it until the real one arrives. Date and
+    // time are worked out like the server does (app time zone), so the row
+    // doesn't jump when replaced. The id only needs to be unique on screen.
+    const base = {
+      id: `pending-${crypto.randomUUID()}`,
+      date: todayIn(TIME_ZONE),
+      time: timeIn(TIME_ZONE),
+      name: parsed.name,
+      amount: parsed.amount,
+      createdAt: new Date().toISOString(),
+    };
+    const chosen = categories.find((c) => c.id === category);
+    const row: Transaction | undefined = isTransfer
+      ? {
+          ...base,
+          type,
+          fromWalletId: parsed.walletIds[0],
+          toWalletId: parsed.walletIds[1],
+        }
+      : // No category of this type: nothing to show; the server answers
+        // "Pick a category." below.
+        chosen && {
+          ...base,
+          type,
+          walletId: parsed.walletIds[0],
+          categoryId: chosen.id,
+          category: chosen,
+        };
+
+    // Clear right away, so the next entry can be typed during the save.
+    const entry = text;
+    setText("");
+    setError(null);
+
+    /** Shows why it failed and gives the entry back, unless a new one is being typed. */
+    function fail(message: string) {
+      setError(message);
+      setText((current) => (current === "" ? entry : current));
+    }
+
+    // The pending row lasts as long as this transition: until the action
+    // and the page refresh it triggers have finished, or it fails.
+    startTransition(async () => {
+      if (row) showPending(row);
+      try {
+        const result = await quickAddTransaction(formData);
+        const messages = Object.values(result.errors);
+        if (messages.length > 0) fail(messages[0]);
+      } catch {
+        fail("Couldn't save. Check your connection and try again.");
       }
     });
   }
@@ -152,8 +205,6 @@ export function QuickAdd({ wallets, categories, detailsHref }: Props) {
               setText(e.target.value);
               setError(null);
             }}
-            // readOnly, not disabled: keeps focus for the next entry.
-            readOnly={saving}
             autoComplete="off"
             enterKeyHint="done"
             // Short enough for a phone; the format is in the aria-label and
@@ -163,7 +214,7 @@ export function QuickAdd({ wallets, categories, detailsHref }: Props) {
                 ? `e.g. 500000 Top up ${wallets[0]?.name ?? ""} to ${wallets[1]?.name ?? ""}`
                 : `e.g. 35000 Kopi ${wallets[0]?.name ?? ""}`
             }
-            className="h-12 min-w-0 flex-1 rounded-full bg-subtle px-4 text-sm transition-colors hover:bg-subtle-hover focus-ring read-only:opacity-60 sm:w-96 sm:flex-none"
+            className="h-12 min-w-0 flex-1 rounded-full bg-subtle px-4 text-sm transition-colors hover:bg-subtle-hover focus-ring sm:w-96 sm:flex-none"
           />
           {/* Placeholder for the receipt scan (OCR) feature: not wired up yet. */}
           <button
