@@ -14,12 +14,8 @@ import {
   saveTransaction,
   type FormState,
 } from "@/app/(app)/transactions/actions";
-import {
-  EXPENSE_CATEGORIES,
-  INCOME_CATEGORIES,
-  type Transaction,
-  type TransactionType,
-} from "@/types/transaction";
+import type { Category } from "@/types/category";
+import type { Transaction, TransactionType } from "@/types/transaction";
 import type { ISODate } from "@/types/cycle";
 import type { Wallet } from "@/types/wallet";
 
@@ -33,6 +29,8 @@ type Props = {
   /** The transaction being edited; leave out to create a new one. */
   transaction?: Transaction;
   wallets: Wallet[];
+  /** Every category, both types; the form shows those of the chosen type. */
+  categories: Category[];
   /** Today's date and the current time, used to prefill a new transaction. */
   now: { date: ISODate; time: string };
   /** The list URL to go back to when the panel closes. */
@@ -79,6 +77,7 @@ export function TransactionPanelFromUrl({
 export function TransactionPanel({
   transaction: t,
   wallets,
+  categories: allCategories,
   now,
   returnTo,
 }: Props) {
@@ -114,7 +113,7 @@ export function TransactionPanel({
       close(() => startTransition(() => deleteTransaction(t.id, returnTo)));
   }
 
-  const categories = type === "income" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+  const categories = allCategories.filter((c) => c.type === type);
   const walletOptions = wallets.map((w) => ({ value: w.id, label: w.name }));
 
   return (
@@ -218,19 +217,19 @@ export function TransactionPanel({
               </Field>
               <Field
                 label="Category"
-                error={errors.category}
+                error={errors.categoryId}
               >
                 {/* `key` resets the choice when switching income ↔ expense. */}
                 <Select
                   className="h-12 w-full"
                   key={type}
-                  name="category"
+                  name="categoryId"
                   aria-label="Category"
                   searchable
                   placeholder="Choose a category"
                   options={categories.map((c) => ({
-                    value: c,
-                    label: c,
+                    value: c.id,
+                    label: c.name,
                     icon: (
                       <CategoryIcon
                         category={c}
@@ -238,7 +237,9 @@ export function TransactionPanel({
                       />
                     ),
                   }))}
-                  defaultValue={t?.type === type ? t.category : ""}
+                  defaultValue={
+                    t && t.type === type ? t.categoryId : ""
+                  }
                 />
               </Field>
             </>

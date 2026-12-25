@@ -1,5 +1,5 @@
 import type { ISODate } from "@/types/cycle";
-import type { ExpenseGroup } from "@/types/transaction";
+import type { ExpenseGroup } from "@/types/category";
 
 /** An expense group's total within a period. */
 export type GroupShare = {

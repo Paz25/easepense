@@ -1,71 +1,8 @@
-import { ISODate } from "@/types/cycle";
+import type { Category } from "@/types/category";
+import type { ISODate } from "@/types/cycle";
 
 export const TRANSACTION_TYPES = ["income", "expense", "transfer"] as const;
 export type TransactionType = (typeof TRANSACTION_TYPES)[number];
-
-export const EXPENSE_CATEGORIES = [
-  "F&B",
-  "Snack & Coffee",
-  "Drink",
-  "Groceries",
-  "Shopping",
-  "Utility",
-  "Housing",
-  "Health",
-  "Transportation",
-  "Education",
-  "Subscription",
-  "Entertainment",
-  "Donation",
-  "Investment & Saving",
-  "Cash Out",
-  "Admin Fee",
-  "Tax",
-  "Miscellaneous",
-  "Account Transfer",
-] as const;
-
-export const INCOME_CATEGORIES = [
-  "Salary",
-  "Grant",
-  "Saving",
-  "Investment",
-  "Cash In",
-  "Reimburse",
-  "Account Transfer",
-] as const;
-
-export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
-export type IncomeCategory = (typeof INCOME_CATEGORIES)[number];
-
-export const EXPENSE_GROUPS = ["Needs", "Wants", "Savings", "Other"] as const;
-export type ExpenseGroup = (typeof EXPENSE_GROUPS)[number];
-
-/** Which group each expense category counts towards. */
-export const EXPENSE_GROUP_OF: Record<ExpenseCategory, ExpenseGroup> = {
-  Housing: "Needs",
-  Utility: "Needs",
-  Groceries: "Needs",
-  "F&B": "Needs",
-  Transportation: "Needs",
-  Health: "Needs",
-  Education: "Needs",
-
-  "Snack & Coffee": "Wants",
-  Drink: "Wants",
-  Shopping: "Wants",
-  Entertainment: "Wants",
-  Subscription: "Wants",
-
-  "Investment & Saving": "Savings",
-
-  Miscellaneous: "Other",
-  "Cash Out": "Other",
-  Donation: "Other",
-  "Admin Fee": "Other",
-  "Account Transfer": "Other",
-  Tax: "Other",
-};
 
 type BaseTransaction = {
   id: string;
@@ -81,17 +18,17 @@ type BaseTransaction = {
   deletedAt?: string;
 };
 
-export type IncomeTransaction = BaseTransaction & {
-  type: "income";
+/** Income and expense: money in or out of one wallet, under a category. */
+type CategorizedTransaction = BaseTransaction & {
   walletId: string;
-  category: IncomeCategory;
+  categoryId: string;
+  /** The category `categoryId` points at, read along with the transaction. */
+  category: Category;
 };
 
-export type ExpenseTransaction = BaseTransaction & {
-  type: "expense";
-  walletId: string;
-  category: ExpenseCategory;
-};
+export type IncomeTransaction = CategorizedTransaction & { type: "income" };
+
+export type ExpenseTransaction = CategorizedTransaction & { type: "expense" };
 
 /** Money moved between two of the user's own wallets: neither income nor spending. */
 export type TransferTransaction = BaseTransaction & {
@@ -105,8 +42,11 @@ export type Transaction =
   | ExpenseTransaction
   | TransferTransaction;
 
-/** Fields the data layer sets itself; the user never provides them. */
-type SystemField = "id" | "createdAt" | "deletedAt";
+/**
+ * Fields the data layer sets or reads itself; the user never provides them
+ * (the form picks a `categoryId`, the full `category` comes from the join).
+ */
+type SystemField = "id" | "createdAt" | "deletedAt" | "category";
 
 /**
  * A transaction without its system fields: what create and update receive

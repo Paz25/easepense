@@ -27,6 +27,11 @@ type Props = {
   /** Which side of the trigger the list opens on; "top" near the screen bottom. */
   placement?: "bottom" | "top";
   /**
+   * Which edge of the trigger the list lines up with: "start" grows it to the
+   * right, "end" to the left (for a trigger at the right end of its row).
+   */
+  align?: "start" | "end";
+  /**
    * Typeable: the trigger is a text field that filters the list as you type.
    * Enter picks the top match, or the one chosen with the arrow keys.
    */
@@ -60,6 +65,7 @@ export function Select({
   "aria-label": ariaLabel,
   className,
   placement = "bottom",
+  align = "start",
   searchable = false,
 }: Props) {
   const [selected, setSelected] = useState(defaultValue);
@@ -262,11 +268,13 @@ export function Select({
         // Inside a <label>, a click would also "click" the trigger again.
         onClick={(e) => e.preventDefault()}
         className={cn(
-          "absolute left-0 z-20 max-h-64 min-w-full overflow-y-auto rounded-3xl bg-panel p-2 shadow-xl ring-1 ring-black/5 dark:ring-white/10",
+          "absolute z-20 max-h-64 min-w-full overflow-y-auto rounded-3xl bg-panel p-2 shadow-xl ring-1 ring-black/5 dark:ring-white/10",
           "transition duration-200 ease-out",
+          align === "end" ? "right-0" : "left-0",
+          // The scale-in grows from the corner next to the trigger.
           placement === "top"
-            ? "bottom-full mb-2 origin-bottom"
-            : "top-full mt-2 origin-top",
+            ? cn("bottom-full mb-2", align === "end" ? "origin-bottom-right" : "origin-bottom-left")
+            : cn("top-full mt-2", align === "end" ? "origin-top-right" : "origin-top-left"),
           open
             ? "scale-100 opacity-100"
             : "pointer-events-none scale-95 opacity-0",

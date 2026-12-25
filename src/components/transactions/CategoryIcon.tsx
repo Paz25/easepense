@@ -11,9 +11,11 @@ import {
   GraduationCap,
   HandCoins,
   HandHeart,
+  HatGlasses,
   HeartPulse,
   House,
   Landmark,
+  Percent,
   PiggyBank,
   Receipt,
   Repeat,
@@ -27,10 +29,14 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
-import type { ExpenseCategory, IncomeCategory } from "@/types/transaction";
+import type {
+  Category,
+  CategoryColor,
+  CategoryIconName,
+} from "@/types/category";
 
 /** Circle fill + icon colour per palette entry (tokens in globals.css). */
-const COLORS = {
+const COLORS: Record<CategoryColor, string> = {
   red: "bg-cat-red-subtle text-cat-red-strong",
   amber: "bg-cat-amber-subtle text-cat-amber-strong",
   green: "bg-cat-green-subtle text-cat-green-strong",
@@ -42,57 +48,51 @@ const COLORS = {
   gray: "bg-cat-gray-subtle text-cat-gray-strong",
 };
 
-type Style = { icon: LucideIcon; color: keyof typeof COLORS };
-
-/** Every category needs an entry: TypeScript flags a missing one. */
-const CATEGORY_STYLE: Record<ExpenseCategory | IncomeCategory, Style> = {
-  // Expense
-  "F&B": { icon: UtensilsCrossed, color: "red" },
-  "Snack & Coffee": { icon: Coffee, color: "brown" },
-  Drink: { icon: CupSoda, color: "teal" },
-  Groceries: { icon: ShoppingBasket, color: "green" },
-  Shopping: { icon: ShoppingBag, color: "pink" },
-  Utility: { icon: Zap, color: "amber" },
-  Housing: { icon: House, color: "brown" },
-  Health: { icon: HeartPulse, color: "red" },
-  Transportation: { icon: Car, color: "blue" },
-  Education: { icon: GraduationCap, color: "violet" },
-  Subscription: { icon: Repeat, color: "violet" },
-  Entertainment: { icon: Gamepad2, color: "pink" },
-  Donation: { icon: HandHeart, color: "red" },
-  "Investment & Saving": { icon: PiggyBank, color: "green" },
-  "Cash Out": { icon: Banknote, color: "gray" },
-  "Admin Fee": { icon: Receipt, color: "gray" },
-  Tax: { icon: Landmark, color: "amber" },
-  Miscellaneous: { icon: Ellipsis, color: "gray" },
-  // Both
-  "Account Transfer": { icon: Send, color: "blue" },
-  // Income
-  Salary: { icon: Briefcase, color: "green" },
-  Grant: { icon: Gift, color: "violet" },
-  Saving: { icon: PiggyBank, color: "teal" },
-  Investment: { icon: TrendingUp, color: "green" },
-  "Cash In": { icon: HandCoins, color: "amber" },
-  Reimburse: { icon: RotateCcw, color: "blue" },
+/** The drawing for each icon key: TypeScript flags a missing one. */
+const ICONS: Record<CategoryIconName, LucideIcon> = {
+  "utensils-crossed": UtensilsCrossed,
+  coffee: Coffee,
+  "cup-soda": CupSoda,
+  "shopping-basket": ShoppingBasket,
+  "shopping-bag": ShoppingBag,
+  zap: Zap,
+  house: House,
+  "heart-pulse": HeartPulse,
+  car: Car,
+  "graduation-cap": GraduationCap,
+  repeat: Repeat,
+  "gamepad-2": Gamepad2,
+  "hand-heart": HandHeart,
+  "piggy-bank": PiggyBank,
+  banknote: Banknote,
+  receipt: Receipt,
+  landmark: Landmark,
+  ellipsis: Ellipsis,
+  send: Send,
+  briefcase: Briefcase,
+  gift: Gift,
+  "trending-up": TrendingUp,
+  "hand-coins": HandCoins,
+  "rotate-ccw": RotateCcw,
+  percent: Percent,
+  "hat-glasses": HatGlasses
 };
 
-/** Transfers have no category; they share one neutral icon. */
-const TRANSFER_STYLE: Style = { icon: ArrowLeftRight, color: "gray" };
-
 type Props = {
-  /** Leave out for a transfer, which has no category. */
-  category?: ExpenseCategory | IncomeCategory;
+  /** Its icon and colour; leave out for a transfer, which has no category. */
+  category?: Pick<Category, "icon" | "color">;
   /** 28px circle for dropdowns instead of 40px for list rows. */
   small?: boolean;
 };
 
 /** A category's icon in a coloured circle. */
 export function CategoryIcon({ category, small }: Props) {
-  // `?? Miscellaneous`: the database column is plain text, so a row edited by
-  // hand can hold a name that isn't in the list; show the neutral icon.
-  const { icon: Icon, color } = category
-    ? (CATEGORY_STYLE[category] ?? CATEGORY_STYLE.Miscellaneous)
-    : TRANSFER_STYLE;
+  // Transfers share one neutral icon. `??`: icon and colour are plain text
+  // in the database, so a row edited by hand can hold an unknown key.
+  const Icon = category ? (ICONS[category.icon] ?? Ellipsis) : ArrowLeftRight;
+  const color = category
+    ? (COLORS[category.color] ?? COLORS.gray)
+    : COLORS.gray;
 
   return (
     <span
@@ -100,7 +100,7 @@ export function CategoryIcon({ category, small }: Props) {
       className={cn(
         "flex shrink-0 items-center justify-center rounded-full",
         small ? "size-7" : "size-10",
-        COLORS[color],
+        color,
       )}
     >
       <Icon size={18} />

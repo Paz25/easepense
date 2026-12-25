@@ -1,9 +1,5 @@
-import {
-  EXPENSE_GROUPS,
-  EXPENSE_GROUP_OF,
-  type ExpenseGroup,
-  type Transaction,
-} from "@/types/transaction";
+import { EXPENSE_GROUPS, type ExpenseGroup } from "@/types/category";
+import type { Transaction } from "@/types/transaction";
 import { addDays, periodLength } from "@/lib/cycle";
 import type { Period } from "@/types/cycle";
 import type { CategoryShare, DailyPoint, GroupShare } from "@/types/summary";
@@ -31,19 +27,16 @@ export function summarize(transactions: Transaction[], walletId?: string) {
   for (const t of transactions) {
     if (t.type === "income") {
       income += t.amount;
-      incomeTotals.set(
-        t.category,
-        (incomeTotals.get(t.category) ?? 0) + t.amount,
-      );
+      const name = t.category.name;
+      incomeTotals.set(name, (incomeTotals.get(name) ?? 0) + t.amount);
     } else if (t.type === "expense") {
       spent += t.amount;
 
-      expenseTotals.set(
-        t.category,
-        (expenseTotals.get(t.category) ?? 0) + t.amount,
-      );
-
-      groupTotals[EXPENSE_GROUP_OF[t.category]] += t.amount;
+      const name = t.category.name;
+      expenseTotals.set(name, (expenseTotals.get(name) ?? 0) + t.amount);
+      // The database requires a group on every expense category; "Other"
+      // only guards the type, which can't express that.
+      groupTotals[t.category.group ?? "Other"] += t.amount;
     } else if (walletId) {
       // Only transfers reach here.
       if (t.toWalletId === walletId) transferIn += t.amount;
