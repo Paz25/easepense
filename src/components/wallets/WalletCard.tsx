@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Pencil, Wallet as WalletIcon } from "lucide-react";
+import { Pencil } from "lucide-react";
+import { CategoryIcon } from "@/components/transactions/CategoryIcon";
 import { PanelLink } from "@/components/ui/PanelLink";
 import { formatRupiah } from "@/lib/formats";
 import type { WalletSummary } from "@/types/wallet";
@@ -17,12 +18,8 @@ type Props = {
 export function WalletCard({ wallet: w, editHref }: Props) {
   return (
     <li className="relative flex items-center gap-3 rounded-3xl bg-subtle p-4 transition-colors hover:bg-subtle-hover">
-      <span
-        aria-hidden="true"
-        className="flex size-10 shrink-0 items-center justify-center rounded-full bg-panel"
-      >
-        <WalletIcon size={18} />
-      </span>
+      {/* The wallet's own icon and colour (same circle as categories). */}
+      <CategoryIcon category={w} />
 
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         {/* Stretched link: its ::after covers the whole card, so the card is

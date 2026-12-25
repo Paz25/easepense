@@ -18,7 +18,7 @@ export const navItems = [
     icon: ArrowLeftRight,
   },
   {
-    title: "Wallets",
+    title: "Wallets & Categories",
     href: "/wallets",
     icon: Wallet,
   },

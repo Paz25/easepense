@@ -229,12 +229,25 @@ async function DashboardWidgets({
   );
 }
 
+/** One block per widget, with the same grid spans as `DashboardWidgets`. */
+const WIDGET_SPANS = [
+  "col-span-12 md:col-span-6 xl:col-span-5", // Expenses
+  "col-span-12 md:col-span-6 xl:col-span-4", // Money in
+  "col-span-12 xl:col-span-3", // Net flow
+  "col-span-12 md:col-span-8", // Daily expense timeline
+  "col-span-12 md:col-span-4", // Expense groups
+  "col-span-12", // By category
+];
+
 function WidgetsFallback() {
   return (
     <>
-      <div className="col-span-12 md:col-span-6 xl:col-span-5 min-h-[250px] animate-pulse rounded-card bg-subtle" />
-      <div className="col-span-12 md:col-span-6 xl:col-span-4 min-h-[250px] animate-pulse rounded-card bg-subtle" />
-      <div className="col-span-12 xl:col-span-3 min-h-[250px] animate-pulse rounded-card bg-subtle" />
+      {WIDGET_SPANS.map((span) => (
+        <div
+          key={span}
+          className={`${span} min-h-[250px] animate-pulse rounded-card bg-subtle`}
+        />
+      ))}
     </>
   );
 }

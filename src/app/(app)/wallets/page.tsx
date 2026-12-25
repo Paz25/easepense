@@ -20,7 +20,7 @@ export default function WalletsPage() {
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-title font-extrabold">Wallets</h1>
+        <h1 className="text-title font-extrabold">Wallets &amp; Categories</h1>
         <PanelLink
           href="/wallets?new=1"
           className="focus-ring flex h-12 items-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-black transition-colors hover:bg-accent-hover"
@@ -88,6 +88,7 @@ async function WalletsContent() {
   );
 }
 
+/** Same blocks as `WalletsContent`: total card, wallet rows, categories. */
 function WalletsFallback() {
   return (
     <>
@@ -98,6 +99,31 @@ function WalletsFallback() {
             key={i}
             className="h-[72px] animate-pulse rounded-3xl bg-subtle"
           />
+        ))}
+      </div>
+
+      {/* Like `CategoryList`: heading, then per type a header (label + Add)
+          and its rows; fewer rows than the defaults, just enough to fill. */}
+      <div className="flex flex-col gap-4">
+        <div className="h-7 w-36 animate-pulse rounded-full bg-subtle" />
+        {[6, 3].map((rows, group) => (
+          <div
+            key={group}
+            className="flex flex-col gap-2"
+          >
+            <div className="flex items-center justify-between gap-2 px-4">
+              <div className="h-5 w-16 animate-pulse rounded-full bg-subtle" />
+              <div className="h-9 w-20 animate-pulse rounded-full bg-subtle" />
+            </div>
+            <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+              {Array.from({ length: rows }, (_, i) => (
+                <div
+                  key={i}
+                  className="h-[72px] animate-pulse rounded-3xl bg-subtle"
+                />
+              ))}
+            </div>
+          </div>
         ))}
       </div>
     </>

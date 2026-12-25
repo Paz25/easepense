@@ -1,6 +1,11 @@
+import type { CategoryColor, CategoryIconName } from "@/types/category";
+
 export type Wallet = {
   id: string;
   name: string;
+  /** Same icon and colour keys as categories, drawn by `CategoryIcon`. */
+  icon: CategoryIconName;
+  color: CategoryColor;
   /** Money in the wallet before its first recorded transaction. */
   openingBalance: number;
 };

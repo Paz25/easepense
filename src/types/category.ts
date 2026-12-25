@@ -7,7 +7,7 @@ export const EXPENSE_GROUPS = ["Needs", "Wants", "Savings", "Other"] as const;
 export type ExpenseGroup = (typeof EXPENSE_GROUPS)[number];
 
 /**
- * Icons a category can use: keys stored in the database, drawn by
+ * Icons a category or wallet can use: keys stored in the database, drawn by
  * `CategoryIcon`. Adding one here makes TypeScript ask for its drawing there.
  */
 export const CATEGORY_ICONS = [
@@ -37,10 +37,16 @@ export const CATEGORY_ICONS = [
   "hand-coins",
   "rotate-ccw",
   "percent",
+  // Mostly for wallets
+  "wallet",
+  "credit-card",
+  "smartphone",
+  "coins",
+  "circle-dollar-sign",
 ] as const;
 export type CategoryIconName = (typeof CATEGORY_ICONS)[number];
 
-/** Colours a category can use: the `cat-*` tokens in globals.css. */
+/** Colours a category or wallet can use: the `cat-*` tokens in globals.css. */
 export const CATEGORY_COLORS = [
   "red",
   "amber",

@@ -1,12 +1,36 @@
+import type { CategoryColor, CategoryIconName } from "@/types/category";
 import type { Wallet, WalletInput, WalletSummary } from "@/types/wallet";
 import { createClient, isUuid } from "@/lib/supabase";
 
-type Row = { id: string; name: string; opening_balance: number };
+type Row = {
+  id: string;
+  name: string;
+  opening_balance: number;
+  icon: string;
+  color: string;
+};
 
+/** The columns `Row` needs (the `wallet_summaries` view has them too). */
+const COLUMNS = "id, name, opening_balance, icon, color";
+
+/**
+ * Database row → app type. Icon and colour are plain text in the database;
+ * `CategoryIcon` draws a neutral circle for a key it doesn't know.
+ */
 const toWallet = (r: Row): Wallet => ({
   id: r.id,
   name: r.name,
   openingBalance: r.opening_balance,
+  icon: r.icon as CategoryIconName,
+  color: r.color as CategoryColor,
+});
+
+/** App input → the columns the user may change. */
+const toRow = (input: WalletInput) => ({
+  name: input.name,
+  opening_balance: input.openingBalance,
+  icon: input.icon,
+  color: input.color,
 });
 
 /** All wallets, in the order they were added. */
@@ -14,7 +38,7 @@ export async function listWallets(): Promise<Wallet[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("wallets")
-    .select("id, name, opening_balance")
+    .select(COLUMNS)
     .order("created_at")
     .order("id");
   if (error) throw error;
@@ -26,7 +50,7 @@ export async function listWalletSummaries(): Promise<WalletSummary[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("wallet_summaries")
-    .select("id, name, opening_balance, balance, transaction_count")
+    .select(`${COLUMNS}, balance, transaction_count`)
     .order("created_at")
     .order("id");
   if (error) throw error;
@@ -43,8 +67,8 @@ export async function createWallet(input: WalletInput): Promise<Wallet> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("wallets")
-    .insert({ name: input.name, opening_balance: input.openingBalance })
-    .select("id, name, opening_balance")
+    .insert(toRow(input))
+    .select(COLUMNS)
     .single();
   if (error) throw error;
   return toWallet(data as Row);
@@ -59,9 +83,9 @@ export async function updateWallet(
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("wallets")
-    .update({ name: input.name, opening_balance: input.openingBalance })
+    .update(toRow(input))
     .eq("id", id)
-    .select("id, name, opening_balance")
+    .select(COLUMNS)
     .maybeSingle();
   if (error) throw error;
   return data ? toWallet(data as Row) : undefined;
