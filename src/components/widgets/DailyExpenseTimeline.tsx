@@ -33,7 +33,8 @@ type Props = {
   points: DailyPoint[];
   today: ISODate;
   avgDaily: number;
-  budget: number;
+  /** Income in the period: the cumulative mode's line, to compare spending with. */
+  income: number;
   className?: string;
 };
 
@@ -41,7 +42,7 @@ export function DailyExpenseTimeline({
   points,
   today,
   avgDaily,
-  budget,
+  income,
   className,
 }: Props) {
   const [mode, setMode] = useState<Mode>("daily");
@@ -63,10 +64,12 @@ export function DailyExpenseTimeline({
     isUpcoming(p) ? 0 : mode === "daily" ? p.amount : p.cumulative,
   );
 
+  // Daily: the average day. Cumulative: the income, so the bars show how
+  // close spending has come to what came in.
   const refLine =
     mode === "daily"
       ? { value: avgDaily, label: `Average ${formatRupiah(avgDaily)}` }
-      : { value: budget, label: `Budget ${formatRupiah(budget)}` };
+      : { value: income, label: `Income ${formatRupiah(income)}` };
   const max = Math.max(1, refLine.value, ...values);
 
   const last = points.length - 1;
@@ -89,27 +92,22 @@ export function DailyExpenseTimeline({
     (activePoint.date === today ? " (today)" : "");
 
   return (
-    <Card className={cn("bg-surface", className)}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-panel">
-            <ChartColumn
-              className="text-rail"
-              size={18}
-            />
-          </div>
-          <h2 className="font-bold">Daily expenses</h2>
-        </div>
+    <Card
+      icon={ChartColumn}
+      title="Daily expenses"
+      className={cn("bg-surface", className)}
+      iconClassName="text-ink"
+      action={
         <SegmentedControl
           label="Chart mode"
           options={MODE_OPTIONS}
           value={mode}
           onChange={setMode}
         />
-      </div>
-
+      }
+    >
       <p
-        className="text-[13px] text-ink"
+        className="text-body text-ink"
         aria-live="polite"
       >
         {readout} ·{" "}

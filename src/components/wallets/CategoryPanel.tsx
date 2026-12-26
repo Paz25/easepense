@@ -1,0 +1,189 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useSearchParams } from "next/navigation";
+import { Field, INPUT_CLASS } from "@/components/ui/Field";
+import { IconColorPicker } from "@/components/ui/IconColorPicker";
+import { Select } from "@/components/ui/Select";
+import { SidePanel, type PanelControls } from "@/components/ui/SidePanel";
+import { deleteCategory, saveCategory } from "@/app/(app)/wallets/actions";
+import type { FormState } from "@/app/(app)/transactions/actions";
+import {
+  CATEGORY_TYPES,
+  EXPENSE_GROUPS,
+  type CategorySummary,
+  type CategoryType,
+} from "@/types/category";
+
+type Props = {
+  /** The category being edited; leave out to create a new one. */
+  category?: CategorySummary;
+  /** Which list it belongs to (an edit keeps its own type). */
+  type: CategoryType;
+  /** The page to go back to when the panel closes. */
+  returnTo: string;
+};
+
+/**
+ * Opens the panel from the URL, read in the browser: `?editCategory=<id>`
+ * edits that category, `?newCategory=<type>` adds one of that type. Its own
+ * params, so it doesn't clash with the wallet panel's `?edit` / `?new`.
+ */
+export function CategoryPanelFromUrl({
+  categories,
+  returnTo,
+}: {
+  categories: CategorySummary[];
+  returnTo: string;
+}) {
+  const searchParams = useSearchParams();
+  const editing = categories.find(
+    (c) => c.id === searchParams.get("editCategory"),
+  );
+  const type =
+    editing?.type ??
+    CATEGORY_TYPES.find((t) => t === searchParams.get("newCategory"));
+  if (!type) return null;
+  return (
+    <CategoryPanel
+      // A new key starts the form fresh when switching categories.
+      key={editing?.id ?? `new-${type}`}
+      category={editing}
+      type={type}
+      returnTo={returnTo}
+    />
+  );
+}
+
+/** Side panel to add or edit a category (name, group, icon, colour), or delete it. */
+export function CategoryPanel({ category: c, type, returnTo }: Props) {
+  // One transition for both save and delete: either one disables the buttons.
+  const [pending, startPending] = useTransition();
+  const [errors, setErrors] = useState<FormState["errors"]>({});
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  // Only an unused category may be deleted (the server checks again); the
+  // last one of its type is refused by the server.
+  const canDelete = c !== undefined && !c.used;
+
+  function onSubmit(
+    e: React.FormEvent<HTMLFormElement>,
+    close: PanelControls["close"],
+  ) {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    startPending(async () => {
+      const result = await saveCategory(c?.id ?? null, formData);
+      if (Object.keys(result.errors).length > 0) setErrors(result.errors);
+      else close();
+    });
+  }
+
+  /** First tap asks for confirmation; the second deletes, then slides out. */
+  function onDelete(close: PanelControls["close"]) {
+    if (!c) return;
+    if (!confirmDelete) {
+      setConfirmDelete(true);
+      return;
+    }
+    startPending(async () => {
+      const result = await deleteCategory(c.id);
+      if (Object.keys(result.errors).length > 0) setErrors(result.errors);
+      else close();
+    });
+  }
+
+  return (
+    <SidePanel
+      title={`${c ? "Edit" : "New"} ${type} category`}
+      returnTo={returnTo}
+    >
+      {({ close, closing }) => (
+        <form
+          onSubmit={(e) => onSubmit(e, close)}
+          className="flex flex-1 flex-col gap-4"
+        >
+          {/* Read for a new category only; an edit keeps its type. */}
+          <input
+            type="hidden"
+            name="type"
+            value={type}
+          />
+
+          <Field
+            label="Name"
+            error={errors.name}
+          >
+            <input
+              name="name"
+              required
+              maxLength={40}
+              autoFocus={!c}
+              defaultValue={c?.name}
+              placeholder={
+                type === "expense" ? "e.g. Pets, Gifts" : "e.g. Freelance"
+              }
+              className={INPUT_CLASS}
+            />
+          </Field>
+
+          {type === "expense" && (
+            <Field
+              label="Group"
+              error={errors.group}
+              hint="Where its spending counts on the dashboard."
+            >
+              <Select
+                className="h-12 w-full"
+                name="group"
+                aria-label="Group"
+                options={EXPENSE_GROUPS.map((g) => ({ value: g, label: g }))}
+                defaultValue={c?.group ?? "Other"}
+              />
+            </Field>
+          )}
+
+          <IconColorPicker
+            defaultIcon={c?.icon ?? "ellipsis"}
+            defaultColor={c?.color ?? "gray"}
+            errors={errors}
+          />
+
+          {errors.form && (
+            <p
+              role="alert"
+              className="text-xs text-danger-strong"
+            >
+              {errors.form}
+            </p>
+          )}
+
+          <div className="mt-auto flex items-center gap-2 pt-2">
+            {canDelete && (
+              <button
+                type="button"
+                onClick={() => onDelete(close)}
+                disabled={pending || closing}
+                className="focus-ring h-12 rounded-full px-4 text-sm font-semibold text-danger-strong transition-colors hover:bg-danger-subtle disabled:opacity-50 cursor-pointer"
+              >
+                {confirmDelete ? "Tap again to delete" : "Delete"}
+              </button>
+            )}
+            {c && !canDelete && (
+              // Why there's no Delete button, instead of one that would fail.
+              <span className="text-xs text-muted">
+                Used by transactions, so it can&apos;t be deleted.
+              </span>
+            )}
+            <button
+              type="submit"
+              disabled={pending || closing}
+              className="focus-ring ml-auto h-12 shrink-0 rounded-full bg-accent px-6 text-sm font-semibold text-black transition-colors hover:bg-accent-hover disabled:opacity-50 disabled:hover:bg-accent cursor-pointer"
+            >
+              {pending ? "Saving…" : "Save"}
+            </button>
+          </div>
+        </form>
+      )}
+    </SidePanel>
+  );
+}

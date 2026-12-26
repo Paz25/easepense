@@ -3,7 +3,7 @@ import {
   ArrowLeftRight,
   PiggyBank,
   ChartColumn,
-  Settings,
+  Wallet,
 } from "lucide-react";
 
 export const navItems = [
@@ -18,6 +18,11 @@ export const navItems = [
     icon: ArrowLeftRight,
   },
   {
+    title: "Wallets & Categories",
+    href: "/wallets",
+    icon: Wallet,
+  },
+  {
     title: "Budgets",
     href: "/budgets",
     icon: PiggyBank,
@@ -26,10 +31,5 @@ export const navItems = [
     title: "Reports",
     href: "/reports",
     icon: ChartColumn,
-  },
-  {
-    title: "Settings",
-    href: "/settings",
-    icon: Settings,
   },
 ];

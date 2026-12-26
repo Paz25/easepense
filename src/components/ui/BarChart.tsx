@@ -18,7 +18,7 @@ type BarChartProps = {
   label: string;
   selectedIndex?: number;
   onSelect?: (index: number) => void;
-  /** Dotted line budget limit */
+  /** Dashed reference line, e.g. an average or a total to compare with. */
   refLine?: { value: number; label: string };
   height?: number;
   barClassName?: string;
@@ -34,9 +34,9 @@ export function BarChart({
   onSelect,
   refLine,
   height = 220,
-  barClassName = "bg-expense",
-  selectedClassName = "bg-ink",
-  mutedClassName = "bg-future",
+  barClassName = "bg-orange-strong/70",
+  selectedClassName = "bg-fg",
+  mutedClassName = "bg-panel",
 }: BarChartProps) {
   const percent = (value: number) => Math.min(100, (value / max) * 100);
 
@@ -49,10 +49,10 @@ export function BarChart({
       >
         {refLine && (
           <div
-            className="pointer-events-none absolute inset-x-0 z-10 border-t-[1.5px] border-dashed border-ref transition-[bottom] duration-300 ease-out"
+            className="pointer-events-none absolute inset-x-0 z-10 border-t-[1.5px] border-dashed border-ink/60 transition-[bottom] duration-300 ease-out"
             style={{ bottom: `${percent(refLine.value)}%` }}
           >
-            <span className="absolute -top-6 right-0 rounded-md bg-surface px-1.5 py-0.5 text-[11px] font-semibold text-ink-soft">
+            <span className="absolute -top-6 right-0 rounded-md bg-surface px-1.5 py-0.5 text-[11px] font-semibold text-ink">
               {refLine.label}
             </span>
           </div>
@@ -75,7 +75,7 @@ export function BarChart({
                 onMouseEnter={() => onSelect?.(i)}
                 onFocus={() => onSelect?.(i)}
                 onClick={() => onSelect?.(i)}
-                className="flex h-full min-w-0 flex-1 items-end rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-default"
+                className="flex h-full min-w-0 flex-1 items-end focus-ring rounded-md disabled:cursor-default"
               >
                 <span
                   className={cn(

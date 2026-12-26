@@ -67,6 +67,38 @@ export function todayIn(timeZone: string): ISODate {
   return `${get("year")}-${get("month")}-${get("day")}`;
 }
 
+/** The current time in the given time zone, "HH:mm" (24-hour). */
+export function timeIn(timeZone: string): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(new Date());
+}
+
+/**
+ * The period in `?from=&to=`, or `undefined` when missing or invalid; the
+ * page then falls back to the saved range, then to today's period.
+ */
+export function periodFromParams({
+  from,
+  to,
+}: {
+  from?: string | string[];
+  to?: string | string[];
+}): Period | undefined {
+  if (
+    typeof from === "string" &&
+    typeof to === "string" &&
+    isISODate(from) &&
+    isISODate(to) &&
+    from <= to
+  ) {
+    return { startDate: from, endDate: to };
+  }
+}
+
 export function monthOf(iso: ISODate): YearMonth {
   const [y, m] = iso.split("-").map(Number);
   return { year: y, month: m - 1 };
@@ -154,22 +186,6 @@ export function periodLength({ startDate, endDate }: Period) {
 export function daysElapsed(period: Period, today: ISODate) {
   const n = toDayNumber(today) - toDayNumber(period.startDate) + 1;
   return Math.min(Math.max(n, 0), periodLength(period));
-}
-
-/**
- * The monthly budget prorated by day, e.g. 4.000.000 × 10 / 30 for a dekad
- * of a 30-day budget month. A custom range uses the month it startDates in.
- */
-export function periodBudget(
-  rule: CycleRule,
-  period: Period,
-  monthlyBudget: number,
-) {
-  const ym = budgetMonthOf(period.startDate, rule.startDay);
-  const monthDays =
-    budgetMonthStart(shiftMonth(ym, 1), rule.startDay) -
-    budgetMonthStart(ym, rule.startDay);
-  return Math.round((monthlyBudget * periodLength(period)) / monthDays);
 }
 
 /** Days of a month for a Monday-first calendar grid; `null` = leading blank. */

@@ -63,27 +63,22 @@ export function CategoryBreakdownCard({
   const hasOther = categories.length > MAX_ROWS;
 
   return (
-    <Card className={cn(hue.bg, className)}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-panel">
-            <ChartBar
-              className={cn("transition-colors", hue.icon)}
-              size={18}
-            />
-          </div>
-          <h2 className="font-bold">By category</h2>
-        </div>
+    <Card
+      icon={ChartBar}
+      title="By category"
+      className={cn(hue.bg, className)}
+      iconClassName={cn("transition-colors", hue.icon)}
+      action={
         <SegmentedControl
           label="Transaction type"
           options={KIND_OPTIONS}
           value={kind}
           onChange={setKind}
         />
-      </div>
-
+      }
+    >
       {rows.length === 0 ? (
-        <p className="text-[13px] text-ink">No {hue.noun} in this period.</p>
+        <p className="text-body text-ink">No {hue.noun} in this period.</p>
       ) : (
         <ul className="flex flex-col gap-3">
           {rows.map((r, i) => (
@@ -91,7 +86,7 @@ export function CategoryBreakdownCard({
               key={i}
               className="flex flex-col gap-1"
             >
-              <div className="flex items-center justify-between gap-3 text-[13px]">
+              <div className="flex items-center justify-between gap-3 text-body">
                 <span className="truncate text-ink">{r.category}</span>
                 <span className="shrink-0 tabular-nums text-ink">
                   <strong className="text-fg">{formatRupiah(r.amount)}</strong>{" "}
@@ -114,7 +109,7 @@ export function CategoryBreakdownCard({
         <Link
           href="#"
           className={cn(
-            "mt-auto self-start text-xs font-semibold hover:underline transition-colors",
+            "focus-ring mt-auto self-start rounded-full text-xs font-semibold hover:underline transition-colors",
             hue.icon,
           )}
         >
