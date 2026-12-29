@@ -43,6 +43,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   // Skip static files, images, and the phone's endpoint (it checks its own token).
   matcher: [
-    "/((?!api/notifications$|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!api/notifications$|api/emails$|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

@@ -17,7 +17,7 @@ type Named = { id: string; name: string };
 /**
  * The transaction a notification describes, or undefined when it can't be
  * read: an unknown format (another app, a promo), no wallet whose name is in
- * the app's name, or no matching category. Those stay raw, to retry later.
+ * the app's name, or no matching category.
  * - Wallet: "BCA" in "myBCA"; the longest name first, so "Bank Jago" beats "Jago".
  * - Name: the sender for money received, else the bank's category.
  */
