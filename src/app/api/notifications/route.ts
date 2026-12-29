@@ -2,7 +2,9 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { saveNotification } from "@/lib/data/notifications";
 
 /**
- * Receives one notification from the phone (MacroDroid) and stores it raw.
+ * Receives one notification from the phone (MacroDroid), stores it raw and
+ * turns it into a transaction when it can. Answers 201 when it did, 202 when
+ * it only stored it (format, wallet or category not recognised).
  * Header: `Authorization: Bearer <NOTIFICATION_TOKEN>`.
  * Body, plain text: app name on line 1, title on line 2, then the text.
  * Not JSON: a quote or line break in a notification would make it invalid.
@@ -20,8 +22,12 @@ export async function POST(request: Request) {
     });
   }
 
-  await saveNotification({ app: app.trim(), title: title.trim(), body });
-  return new Response(null, { status: 201 });
+  const converted = await saveNotification({
+    app: app.trim(),
+    title: title.trim(),
+    body,
+  });
+  return new Response(null, { status: converted ? 201 : 202 });
 }
 
 /** Whether the header carries the token; always false if none is configured. */

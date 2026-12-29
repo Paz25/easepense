@@ -20,6 +20,7 @@ budget by category, monthly cycle with a custom start date.
 
 - `src/app/(app)/`: pages requiring login (dashboard, transactions, wallets, reports); a page's server actions sit next to it in `actions.ts`. The wallets page also manages categories (per type, stored in the `categories` table; transactions point at one by `category_id`)
 - `src/app/(auth)/login/`, `src/app/(auth)/register/`: public auth pages; `src/proxy.ts` sends logged-out users here
+- `src/app/api/notifications/`: receives bank/wallet notifications from the phone and stores them raw in `notifications`, then `src/lib/parseNotification.ts` turns them into transactions (`status` `done`; unreadable ones stay `pending`); no login session, checks `NOTIFICATION_TOKEN` itself (server env: also `SUPABASE_SECRET_KEY`, `NOTIFICATION_USER_ID`)
 - `supabase/migrations/`: the database schema (tables, `wallet_summaries` view, RLS); every schema change is a new file here
 - `src/components/ui/`: basic components (Button, Card, Badge), each type of components should be put on specified folder
 - `src/components/widgets/`: dashboard bento cards, one file per widget
